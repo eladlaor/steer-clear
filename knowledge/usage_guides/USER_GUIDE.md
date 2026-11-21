@@ -5,6 +5,7 @@
 - [Summary](#summary)
 - [How do I start?](#how-do-i-start)
 - [What happens when I open a listed site?](#what-happens-when-i-open-a-listed-site)
+- [Where can the destination button take me?](#where-can-the-destination-button-take-me)
 - [How long does a pass through to the site last?](#how-long-does-a-pass-through-to-the-site-last)
 - [Why did the site stay open after my time ran out?](#why-did-the-site-stay-open-after-my-time-ran-out)
 - [Why does the pause screen look different every time?](#why-does-the-pause-screen-look-different-every-time)
@@ -58,6 +59,34 @@ to your chosen destination, and a button that continues to the site for a
 set time (for example **reddit.com for 5 min**). Depending on your
 settings the pause shows your reason, a paced breath, or asks "What did you
 come here for?" (what you type there is never saved).
+
+---
+
+## Where can the destination button take me?
+
+Wherever you pick under **Send me to** in Settings, for all sites or for one
+site. Each card is a different kind of something new:
+
+| Card | Opens |
+|---|---|
+| Random article (the default) | Any Wikipedia article |
+| AI article | A random Wikipedia article about artificial intelligence |
+| AI discussion | A random page of the past year's most-discussed AI threads on Hacker News |
+| AI news (Hebrew) | A random letsai.co.il news story from the last 14 days |
+| A quote | A random Wikiquote page |
+| Somewhere to travel | A random Wikivoyage travel guide |
+| A comic | A random xkcd comic |
+| Your own address | Any page you type, with a name of your choice for the button |
+
+A common surprise: **AI discussion** opens a page of threads, not a single
+thread. Steer Clear never contacts Hacker News itself; it only picks which
+page of results to open, so the choice of thread stays yours.
+
+**AI news (Hebrew)** is the one card that reads a site before opening it: when
+you press the button, it downloads letsai.co.il's public news list to pick a
+story. Choosing the card asks your browser for access to letsai.co.il alone.
+If you refuse, or remove the access later, the button opens letsai.co.il's
+news page instead.
 
 ---
 

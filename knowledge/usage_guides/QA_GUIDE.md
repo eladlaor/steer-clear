@@ -43,6 +43,7 @@
 | Phone width | `node tools/mobile_audit.mjs` | Every page and state, including popup, onboarding, the import preview and a damaged site item, at 360×740: no sideways scroll, 44×44 px targets |
 | Upgrade | `node tools/upgrade_check.mjs` | G5-A M1–M4 in Chromium: 1.0.0 (from the `v1.0.0` tag) to this tree and back in one profile |
 | Export and import | `node tools/import_export_check.mjs` | G5-B M2 and the export half of M1 in Chromium, through the real settings page |
+| Destinations | `node tools/destination_check.mjs` | The destination cards through the real settings and pause pages: preset pick and naming, the random Hacker News page, your own address, and the feed preset without access. Granting letsai.co.il access stays a manual check |
 | Screenshots | `node tools/screenshots.mjs --out <dir>` | Five 1280×800 listing shots and the 440×280 promo tile; fails on a wrong size |
 
 The browser tools need Playwright and its Chromium; pinned versions are in

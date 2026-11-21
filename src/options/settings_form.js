@@ -14,6 +14,8 @@
 
 import {
   BYPASS_MINUTES_OPTIONS,
+  DESTINATION_PRESETS,
+  DestinationPick,
   DAILY_LIMIT_ANCHOR,
   MAX_COUNTDOWN_SECONDS,
   MAX_DAILY_CONTINUE_LIMIT,
@@ -29,6 +31,7 @@ import {
 import { PER_SITE_FIELDS, isWebUrl, resolveSettings } from '../background/settings_schema.js';
 import { createReasonsEditor } from './reasons_editor.js';
 import { createScheduleEditor } from './schedule_editor.js';
+import { presetForTarget } from '../shared/destinations.js';
 
 const STYLE_CHOICES = Object.freeze([
   [PauseStyle.REASON, 'Your reason', 'Shows your reason and the two choices.'],
@@ -43,7 +46,7 @@ const STYLE_CHOICES = Object.freeze([
  */
 const FIELD_UI = Object.freeze([
   { key: 'reasons', kind: 'reasons', label: 'Remind me why' },
-  { key: 'target', kind: 'url', label: 'Send me to', placeholder: 'https://example.com' },
+  { key: 'target', kind: 'destination', label: 'Send me to', placeholder: 'https://example.com' },
   { key: 'targetName', kind: 'text', label: 'Call that place', hint: 'Shown on the button. Leave blank to show its address.', placeholder: 'Wikipedia' },
   { key: 'pauseStyle', kind: 'style', label: 'Pause style' },
   { key: 'schedule', kind: 'schedule', label: 'Pause only during', hint: 'Outside these times the site loads normally. A range that ends before it starts runs past midnight; 00:00 to 00:00 is the whole day.' },
@@ -55,6 +58,11 @@ const FIELD_UI = Object.freeze([
   { key: 'autoContinue', kind: 'checkbox', advanced: true, label: "Don't wait for me — go to my destination automatically", hint: 'The pause still appears, then moves on by itself unless you stop it.' },
   { key: 'countdownSeconds', kind: 'number', advanced: true, label: 'Go automatically after (seconds)', min: MIN_COUNTDOWN_SECONDS, max: MAX_COUNTDOWN_SECONDS },
 ]);
+
+/** The destination card that reveals the address box; not a stored value. */
+const CUSTOM_DESTINATION = 'custom';
+const FEED_ACCESS_REFUSED =
+  'Without access to letsai.co.il, the button opens its news page instead of one story. Pick the card again to allow it.';
 
 const INTENTION_AUTO_HINT = 'Off for the intention style: it waits for you to type.';
 
@@ -108,6 +116,11 @@ export function createSettingsForm(container, { mode, idPrefix, onPatch, onClear
     else onPatch({ [key]: value });
   };
 
+  // A preset names itself; only an address of the user's own needs a name.
+  const syncNameField = () => {
+    controls.get('targetName').wrapper.hidden = !controls.get('target').isCustom();
+  };
+
   const main = el('div', { className: 'form-main' });
   const advancedBody = el('div', { className: 'form-advanced-body' });
   const advanced = el('details', { className: 'form-advanced' }, [
@@ -117,7 +130,7 @@ export function createSettingsForm(container, { mode, idPrefix, onPatch, onClear
 
   for (const field of fields) {
     const id = field.id && !isSite ? field.id : `${idPrefix}-${field.key}`;
-    const control = buildControl(field, id, { save, saveLater, onError, isSite });
+    const control = buildControl(field, id, { save, saveLater, onPatch, onError, isSite, onDestinationMode: syncNameField });
     const useDefault = el('button', { type: 'button', className: 'link use-default', textContent: 'Use default', hidden: true });
     useDefault.addEventListener('click', () => onClear(field.key));
     const tag = el('span', { className: 'field-tag' });
@@ -157,6 +170,7 @@ export function createSettingsForm(container, { mode, idPrefix, onPatch, onClear
       auto.input.querySelector('input').disabled = intention;
       auto.hint.textContent = intention ? INTENTION_AUTO_HINT : auto.field.hint;
       controls.get('countdownSeconds').wrapper.hidden = intention || !effective.autoContinue;
+      syncNameField();
     },
   };
 }
@@ -168,7 +182,7 @@ export function createSettingsForm(container, { mode, idPrefix, onPatch, onClear
  *   described?: HTMLElement, describedBy?: string[]}} `described`: the element
  *   the field's hint describes; `describedBy`: further description ids.
  */
-function buildControl(field, id, { save, saveLater, onError, isSite }) {
+function buildControl(field, id, { save, saveLater, onPatch, onError, isSite, onDestinationMode }) {
   const label = el('label', { className: 'label', htmlFor: id, textContent: field.label });
   // Re-renders leave a field the user is typing in alone, unless forced.
   const typing = (node, force) => !force && node.contains(document.activeElement);
@@ -183,12 +197,13 @@ function buildControl(field, id, { save, saveLater, onError, isSite }) {
       const input = el('input', { type: field.kind, id, placeholder: field.placeholder ?? '' });
       const check = (value) => {
         if (field.kind !== 'url') return '';
-        if (value === '') return isSite ? '' : 'A default destination is required';
-        return isWebUrl(value) ? '' : 'The destination must be a full web address, like https://example.com';
+        return destinationProblem(value, isSite);
       };
       input.addEventListener('input', () => saveLater(field.key, input.value.trim(), check));
       return { label, input, described: input, set: (value, force) => typing(input, force) || (input.value = value) };
     }
+    case 'destination':
+      return buildDestinationControl(field, id, { saveLater, onPatch, onError, isSite, onModeChange: onDestinationMode });
     case 'style': {
       const select = el('select', { id }, STYLE_CHOICES.map(([value, text]) => el('option', { value, textContent: text })));
       const describe = el('p', { className: 'hint style-hint', id: `${id}-style` });
@@ -246,3 +261,112 @@ function buildControl(field, id, { save, saveLater, onError, isSite }) {
   }
 }
 
+
+/**
+ * Why a typed destination cannot be saved, or '' when it can.
+ *
+ * @param {string} value
+ * @param {boolean} isSite Blank in site mode means "use the default".
+ * @returns {string}
+ */
+function destinationProblem(value, isSite) {
+  if (value === '') return isSite ? '' : 'A default destination is required';
+  return isWebUrl(value) ? '' : 'The destination must be a full web address, like https://example.com';
+}
+
+/**
+ * The destination picker: one card per preset, and "Your own address",
+ * which reveals the address box. A preset is saved as its address with the
+ * name cleared, so the button shows the preset's own name.
+ *
+ * Choosing a preset that reads a feed asks for access to that site from the
+ * click itself: Firefox only shows the prompt inside a user action, before
+ * any await. A refusal still saves the choice (the button then opens the
+ * site's news page) and says so.
+ *
+ * @returns {{label: HTMLElement, input: HTMLElement, set: (value: string, force?: boolean) => void,
+ *   described: HTMLElement, isCustom: () => boolean}}
+ */
+function buildDestinationControl(field, id, { saveLater, onPatch, onError, isSite, onModeChange }) {
+  const groupLabel = el('span', { className: 'label', id: `${id}-label`, textContent: field.label });
+  const urlInput = el('input', { type: 'url', id, placeholder: field.placeholder });
+  urlInput.setAttribute('aria-label', 'Your own address');
+  const urlBox = el('div', { className: 'destination-custom', hidden: true }, [urlInput]);
+  let customChosen = false;
+
+  const card = (value, title, description) => {
+    const radio = el('input', { type: 'radio', name: `${id}-choice`, value, id: `${id}-${value}` });
+    const box = el('label', { className: 'destination-card', htmlFor: radio.id }, [
+      radio,
+      el('span', { className: 'destination-card-text' }, [
+        el('span', { className: 'destination-card-title', textContent: title }),
+        el('span', { className: 'hint', textContent: description }),
+      ]),
+    ]);
+    return { radio, box };
+  };
+  const cards = [
+    ...DESTINATION_PRESETS.map((preset) => ({ preset, ...card(preset.id, preset.label, preset.description) })),
+    { preset: null, ...card(CUSTOM_DESTINATION, 'Your own address', 'Any web page you choose.') },
+  ];
+  const group = el('div', { className: 'destination-cards' }, cards.map((c) => c.box));
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-labelledby', groupLabel.id);
+
+  const show = (choice) => {
+    for (const c of cards) c.radio.checked = c.radio.value === choice;
+    urlBox.hidden = choice !== CUSTOM_DESTINATION;
+  };
+
+  for (const { preset, radio } of cards) {
+    // `click`, not `change`: arrow keys fire it too, and it counts as the
+    // user action a permission prompt needs.
+    radio.addEventListener('click', () => {
+      if (!preset) {
+        customChosen = true;
+        show(CUSTOM_DESTINATION);
+        onModeChange();
+        urlInput.focus();
+        return;
+      }
+      customChosen = false;
+      show(preset.id);
+      onModeChange();
+      if (preset.pick === DestinationPick.FRESH_FEED) {
+        chrome.permissions
+          .request({ origins: [preset.origin] })
+          .then((granted) => {
+            console.info('[steer-clear] feed access request', { preset: preset.id, granted });
+            if (!granted) onError(FEED_ACCESS_REFUSED);
+          })
+          .catch((error) => {
+            console.error('[steer-clear] feed access request failed', { preset: preset.id, error: error.message });
+            onError(`Could not ask for access to ${preset.origin}: ${error.message}`);
+          });
+      }
+      onPatch({ [field.key]: preset.url, targetName: '' });
+    });
+  }
+  urlInput.addEventListener('input', () =>
+    saveLater(field.key, urlInput.value.trim(), (value) => destinationProblem(value, isSite))
+  );
+
+  const box = el('div', {}, [group, urlBox]);
+  return {
+    label: groupLabel,
+    input: box,
+    described: group,
+    isCustom: () => customChosen || presetForTarget(urlInput.dataset.stored ?? '') === null,
+    set: (value, force) => {
+      urlInput.dataset.stored = value;
+      const preset = presetForTarget(value);
+      if (preset && !customChosen) {
+        show(preset.id);
+        return;
+      }
+      show(CUSTOM_DESTINATION);
+      const typing = !force && document.activeElement === urlInput;
+      if (!preset && !typing) urlInput.value = value;
+    },
+  };
+}

@@ -15,6 +15,7 @@ import { mountBreathingView } from './breathing_view.js';
 import { mountIntentionView } from './intention_view.js';
 import { renderGate, showOverLimit } from './continue_view.js';
 import { startCountdown } from './countdown_view.js';
+import { resolveDestinationUrl } from './destination_resolver.js';
 import { recordSteered, trackView } from './view_tracking.js';
 
 /** How often the continue gate is re-evaluated, in ms. */
@@ -53,6 +54,8 @@ let currentGate = { enabled: false };
 let countdown = null;
 /** The id this view is recorded under, once the page has been seen. */
 let viewEvent = Promise.resolve(null);
+/** The stored destination; the address actually opened is picked on the way out. */
+let destinationTarget = '';
 
 /**
  * Apply the presentation variant: layout class, palette tokens, wording.
@@ -76,6 +79,7 @@ function applyVariant(variant) {
 function render(resolved) {
   applyVariant(resolved.variant);
   elements.host.textContent = resolved.siteName;
+  destinationTarget = resolved.target;
   elements.goTarget.href = resolved.target;
   elements.goTargetLabel.textContent = resolved.targetName;
   elements.bypassLabel.textContent = resolved.siteName;
@@ -142,7 +146,10 @@ function autoContinue(resolved) {
   countdown = startCountdown(elements, {
     seconds: resolved.countdownSeconds,
     targetName: resolved.targetName,
-    onArrive: () => viewEvent.then(recordSteered).finally(() => window.location.replace(resolved.target)),
+    onArrive: () =>
+      viewEvent
+        .then(recordSteered)
+        .finally(async () => window.location.replace(await resolveDestinationUrl(resolved.target))),
   });
 }
 
@@ -183,8 +190,9 @@ async function handleSteer(event) {
     return;
   }
   event.preventDefault();
+  elements.status.textContent = 'Opening…';
   await recordSteered(await viewEvent);
-  window.location.assign(elements.goTarget.href);
+  window.location.assign(await resolveDestinationUrl(destinationTarget));
 }
 
 async function dismissNotice() {

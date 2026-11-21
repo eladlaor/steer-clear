@@ -473,3 +473,60 @@ textarea:focus {
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
+
+/* Destination picker ------------------------------------------------------- */
+
+.destination-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* A destination card is a radio whose whole label is the tap target. */
+.destination-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: var(--target-min);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.destination-card:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.destination-card:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.destination-card input {
+  margin-top: 3px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.destination-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.destination-card-title {
+  font-weight: 600;
+}
+
+.destination-card .hint {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.destination-custom {
+  margin-bottom: 4px;
+}

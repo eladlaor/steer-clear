@@ -98,7 +98,7 @@ Stays noticeable after the first week
 
 Private by construction
 
-• No servers. No accounts. No analytics. No network requests at all
+• No servers. No accounts. No analytics. No network requests, except one you opt into: the Hebrew AI news destination reads letsai.co.il's news list, with your permission
 • Asks for access only to the sites you add, unlike one sec, LeechBlock NG and Freedom's Pause.
 • Your settings travel only with Firefox Sync, which Firefox encrypts end to
   end; your history stays on this device and is deleted after 90 days
@@ -175,8 +175,11 @@ repository's src/ directory with the manifest stripped for Firefox
 To test: install, add example.com on the welcome page and accept the access
 prompt, then open https://example.com. The pause page appears; its "example.com
 for 5 min" button loads the site. Host access is requested one site at a time
-(optional_host_permissions); nothing is granted at install. No network
-requests, no remote code, no accounts.
+(optional_host_permissions); nothing is granted at install. No remote code, no
+accounts. The only network request: if the user picks the "AI news (Hebrew)"
+destination, it asks for access to letsai.co.il and, on the destination
+button, reads that site's public RSS feed (no cookies, no user data) to open a
+recent story.
 ```
 
 ---

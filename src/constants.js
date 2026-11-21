@@ -276,6 +276,96 @@ export const MAX_COUNTDOWN_SECONDS = 60;
  */
 export const DESTINATION_FALLBACK_LABEL = 'your destination';
 
+/**
+ * Built-in destinations the settings page offers as cards. A preset is
+ * stored as its plain `url` in the `target` setting, so configs, exports and
+ * sync stay unchanged; a target matching no preset is a custom address.
+ */
+export const DestinationPreset = Object.freeze({
+  RANDOM_ARTICLE: 'random-article',
+  AI_ARTICLE: 'ai-article',
+  AI_DISCUSSION: 'ai-discussion',
+  AI_NEWS_HEBREW: 'ai-news-hebrew',
+  QUOTE: 'quote',
+  TRAVEL: 'travel',
+  COMIC: 'comic',
+});
+
+/**
+ * How the address actually opened is chosen.
+ * DIRECT: `url` as is (the site picks at random itself).
+ * RANDOM_PAGE: `url` plus a random results page number, picked locally.
+ * FRESH_FEED: a recent article read from `feedUrl` when the button is
+ * pressed. The only kind that makes a request, and only with access to
+ * `origin` granted.
+ */
+export const DestinationPick = Object.freeze({
+  DIRECT: 'direct',
+  RANDOM_PAGE: 'random-page',
+  FRESH_FEED: 'fresh-feed',
+});
+
+/** Results pages Hacker News search serves for a query (it caps at 1000 hits). */
+export const HN_SEARCH_PAGE_COUNT = 33;
+export const HN_SEARCH_PAGE_PARAM = 'page';
+
+/** A feed article older than this is not "fresh", in days. */
+export const FRESH_FEED_MAX_AGE_DAYS = 14;
+
+export const DESTINATION_PRESETS = Object.freeze([
+  {
+    id: DestinationPreset.RANDOM_ARTICLE,
+    label: 'Random article',
+    description: 'Any Wikipedia article, picked by Wikipedia.',
+    url: DEFAULT_TARGET,
+    pick: DestinationPick.DIRECT,
+  },
+  {
+    id: DestinationPreset.AI_ARTICLE,
+    label: 'AI article',
+    description: 'A random Wikipedia article about artificial intelligence.',
+    url: 'https://en.wikipedia.org/wiki/Special:RandomInCategory/Artificial_intelligence',
+    pick: DestinationPick.DIRECT,
+  },
+  {
+    id: DestinationPreset.AI_DISCUSSION,
+    label: 'AI discussion',
+    description: 'A random page of the past year’s most-discussed AI threads on Hacker News.',
+    url: 'https://hn.algolia.com/?query=AI&type=story&sort=byPopularity&dateRange=pastYear&prefix=false',
+    pick: DestinationPick.RANDOM_PAGE,
+  },
+  {
+    id: DestinationPreset.AI_NEWS_HEBREW,
+    label: 'AI news (Hebrew)',
+    description: `A random letsai.co.il news story from the last ${FRESH_FEED_MAX_AGE_DAYS} days. Needs access to letsai.co.il to read its news list.`,
+    url: 'https://letsai.co.il/articles/news-and-innovations/',
+    feedUrl: 'https://letsai.co.il/articles/news-and-innovations/feed/',
+    origin: 'https://letsai.co.il/*',
+    pick: DestinationPick.FRESH_FEED,
+  },
+  {
+    id: DestinationPreset.QUOTE,
+    label: 'A quote',
+    description: 'A random Wikiquote page.',
+    url: 'https://en.wikiquote.org/wiki/Special:Random',
+    pick: DestinationPick.DIRECT,
+  },
+  {
+    id: DestinationPreset.TRAVEL,
+    label: 'Somewhere to travel',
+    description: 'A random Wikivoyage travel guide.',
+    url: 'https://en.wikivoyage.org/wiki/Special:Random',
+    pick: DestinationPick.DIRECT,
+  },
+  {
+    id: DestinationPreset.COMIC,
+    label: 'A comic',
+    description: 'A random xkcd comic.',
+    url: 'https://c.xkcd.com/random/comic/',
+    pick: DestinationPick.DIRECT,
+  },
+].map((preset) => Object.freeze(preset)));
+
 /** Pause styles. `rotate` cycles through PAUSE_ROTATION, one per interception. */
 export const PauseStyle = Object.freeze({
   REASON: 'reason',

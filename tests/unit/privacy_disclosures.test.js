@@ -16,7 +16,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { StorageKey } from '../../src/constants.js';
+import { DESTINATION_PRESETS, DestinationPick, StorageKey } from '../../src/constants.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -77,5 +77,15 @@ test('the privacy policy covers each browser\'s sync and the export file', () =>
   const policy = read('store/PRIVACY_POLICY.md');
   for (const phrase of ['Chrome Sync', 'Firefox Sync', 'Firefox for Android', 'Microsoft Edge', 'export']) {
     assert.ok(policy.includes(phrase), `missing "${phrase}"`);
+  }
+});
+
+test('the policy and every listing name each site a destination preset may contact', () => {
+  const feedHosts = DESTINATION_PRESETS
+    .filter((preset) => preset.pick === DestinationPick.FRESH_FEED)
+    .map((preset) => new URL(preset.feedUrl).hostname);
+  assert.ok(feedHosts.length > 0);
+  for (const doc of DOCS) {
+    for (const host of feedHosts) assert.ok(read(doc).includes(host), `${doc} does not name ${host}`);
   }
 });

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Choose where the destination button goes from cards in Settings: a random
+  Wikipedia article (still the default), a random AI article, a random page of
+  popular AI threads on Hacker News, a fresh Hebrew AI news story from
+  letsai.co.il, a random quote, travel guide or xkcd comic, or your own
+  address. Works for all sites or per site.
+
+### Changed
+
+- An unnamed built-in destination now shows its card name on the pause-page
+  button (for example "Random article") instead of the site's address.
+- The privacy policy and store listings disclose the one opt-in network
+  request: the Hebrew AI news destination reads letsai.co.il's public news
+  feed, only after access to that site is granted and the button is pressed.
+
 ## [2.0.0] - 2026-10-17
 
 ### Added

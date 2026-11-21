@@ -105,7 +105,7 @@ STAYS NOTICEABLE AFTER THE FIRST WEEK
 
 PRIVATE BY CONSTRUCTION
 
-• No servers. No accounts. No analytics. No network requests at all
+• No servers. No accounts. No analytics. No network requests, except one you opt into: the Hebrew AI news destination reads letsai.co.il's news list, with your permission
 • Asks for access only to the sites you add, unlike one sec, LeechBlock NG and Freedom's Pause.
 • Your history stays on this device, is deleted after 90 days, and can be
   erased in one click
@@ -371,8 +371,8 @@ deliberate — the goal was never to lock myself out. It was to turn something
 automatic into something I decide. Reading your own words back at the exact
 moment you're ignoring them does most of the work.
 
-It's free, open source, and makes no network requests at all — no accounts, no
-analytics, and it asks for access only to the sites you add. Your list never
+It's free, open source, and makes no network requests unless you pick the
+Hebrew AI news destination — no accounts, no analytics, and it asks for access only to the sites you add. Your list never
 leaves your browser.
 
 Steer Clear, for Chrome, Edge and Firefox: [LINK]

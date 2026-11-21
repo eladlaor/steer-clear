@@ -10,7 +10,6 @@
 
 import {
   BREATH_CYCLE_SECONDS,
-  DESTINATION_FALLBACK_LABEL,
   OVER_LIMIT_PAUSE_SECONDS,
   PAUSE_PROMPTS,
   PAUSE_ROTATION,
@@ -18,7 +17,8 @@ import {
   PRESENTATION_PALETTES,
   PauseStyle,
 } from '../constants.js';
-import { hostnameOf, siteLabel } from './rules.js';
+import { siteLabel } from './rules.js';
+import { destinationName } from '../shared/destinations.js';
 
 const KNOWN_STYLES = Object.freeze(Object.values(PauseStyle));
 
@@ -166,7 +166,7 @@ export function presentSite(resolved, site, n, context) {
   return {
     siteName: site ? siteLabel(site) : context.host,
     target: resolved.target,
-    targetName: resolved.targetName.trim() || hostnameOf(resolved.target) || DESTINATION_FALLBACK_LABEL,
+    targetName: destinationName(resolved.target, resolved.targetName),
     reason: pickReason(resolved.reasons, n, resolved.pauseStyle === PauseStyle.ROTATE),
     pauseStyle,
     variant: presentationVariant(resolved.varyPresentation ? n : 0),

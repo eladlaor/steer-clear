@@ -86,7 +86,7 @@ STAYS NOTICEABLE AFTER THE FIRST WEEK
 
 PRIVATE BY CONSTRUCTION
 
-• No servers. No accounts. No analytics. No network requests at all
+• No servers. No accounts. No analytics. No network requests, except one you opt into: the Hebrew AI news destination reads letsai.co.il's news list, with your permission
 • Asks for access only to the sites you add, unlike one sec, LeechBlock NG and Freedom's Pause.
 • Your history stays on this device and is deleted after 90 days
 • Export your settings to a file to move them to another browser
@@ -156,8 +156,10 @@ bundled in the package (blocked/blocked.html). It asks for host access one
 site at a time, when the user adds it (optional_host_permissions); nothing is
 granted at install. To test: install, add example.com on the welcome page and
 accept the access prompt, then open https://example.com. The pause page
-appears; its "example.com for 5 min" button loads the site. No network requests, no remote
-code, no accounts.
+appears; its "example.com for 5 min" button loads the site. No remote code, no
+accounts. The only network request: if the user picks the "AI news (Hebrew)"
+destination, it asks for access to letsai.co.il and, on the destination
+button, reads that site's public RSS feed to open a recent story.
 ```
 
 ---

@@ -23,8 +23,11 @@
 
 ## Summary
 
-Steer Clear collects no personal data, transmits nothing, and contacts no
-server. It has no accounts and no analytics. Your settings are stored in your
+Steer Clear collects no personal data and transmits nothing about you. It
+contacts no server, with one exception you opt into: if you choose the "AI news
+(Hebrew)" destination, pressing the destination button reads letsai.co.il's
+public news list to pick a story (see [Destinations](#destinations)). It has no
+accounts and no analytics. Your settings are stored in your
 own browser, and synchronized only by your browser's own sync if you have it
 turned on. Your history of pauses stays on the device where it happened. The
 developer has no access to any of it and cannot see which sites you have
@@ -151,7 +154,8 @@ general. It uses these tab functions, each for one purpose:
 
 Steer Clear does not:
 
-- Make any network requests of any kind
+- Make any network request, except reading letsai.co.il's public news list
+  when you chose that destination and pressed its button
 - Collect, transmit, or sell personal information
 - Track, log, or report your general browsing history
 - Record any site you have not added to your own list, or any page beyond the
@@ -177,6 +181,23 @@ extension package.
 
 On Firefox, the extension declares to Mozilla that it collects no data
 (`data_collection_permissions: none`).
+
+### Destinations
+
+The destination button opens a page you choose: your own address or one of
+the built-in options. Most built-in options are plain addresses whose site
+picks something at random; for "AI discussion" Steer Clear adds a random page
+number itself. None of these involve any request by the extension: your
+browser simply opens the page, as it would any link.
+
+"AI news (Hebrew)" is the one exception. Choosing it asks for access to
+letsai.co.il alone. Then, only when you press the destination button (or the
+countdown ends), the pause page downloads letsai.co.il's public news feed,
+picks a story from the last 14 days, and opens it. The request carries no
+cookies and nothing about you, your sites or your settings; letsai.co.il sees
+the same visit it would see if you opened the story yourself. You can remove
+the access in your browser's extension settings at any time; the button then
+opens letsai.co.il's news page instead.
 
 ---
 

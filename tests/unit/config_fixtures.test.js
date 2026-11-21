@@ -16,6 +16,7 @@ import { presentSite } from '../../src/background/pause.js';
 import { findMatchingSite, hostnameOf } from '../../src/background/rules.js';
 import { assembleConfig, assertSyncQuota, itemBytes, siteKey } from '../../src/background/sync_layout.js';
 import { DESTINATION_FALLBACK_LABEL, SYNC_QUOTA_BYTES_PER_ITEM } from '../../src/constants.js';
+import { presetForTarget } from '../../src/shared/destinations.js';
 import { sitesTypical, TYPICAL } from './fixtures/sites_typical.js';
 import { HEAVY_HEBREW, siteHeavyHebrew } from './fixtures/site_heavy_hebrew.js';
 
@@ -136,7 +137,12 @@ test('the v3 pipeline shows what 1.0.0 showed, for every fixture and site', () =
       // Resolution rule 2, the one documented difference: a site with its own
       // target no longer borrows the global destination's name.
       const ownTarget = typeof legacy.target === 'string' && legacy.target.trim() !== '';
-      const expectedName = ownTarget ? hostnameOf(expected.target) || DESTINATION_FALLBACK_LABEL : expected.targetName;
+      const v3Name = ownTarget ? hostnameOf(expected.target) || DESTINATION_FALLBACK_LABEL : expected.targetName;
+      // The second: an unnamed destination that is a built-in preset (the
+      // default Wikipedia random included) shows the preset's name, not its host.
+      const unnamed = ownTarget || v3Name === hostnameOf(expected.target);
+      const preset = presetForTarget(expected.target);
+      const expectedName = unnamed && preset ? preset.label : v3Name;
       assert.equal(view.targetName, expectedName, `${label} targetName`);
     });
   }
