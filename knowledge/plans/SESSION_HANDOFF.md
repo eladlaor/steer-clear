@@ -1,0 +1,31 @@
+# Session handoff: steer-clear
+
+## Table of Contents
+
+- [Summary](#summary)
+- [Open questions for the owner](#open-questions-for-the-owner)
+
+## Summary
+
+Read this first in every session. The sections below the summary are kept by the
+escalate-to-owner skill: what the owner was asked, his answers, and the last handoff.
+
+## Open questions for the owner
+
+Kept by escalate-to-owner. A question stays here until the owner answers, so any later run can
+pick it up with `escalate.py check`.
+
+<!-- escalate-to-owner:inbox-cursor 3 -->
+<!-- escalate-to-owner:open -->
+<!-- q steer-clear.c580398a kind=brief cursor=3 -->
+- **`steer-clear.c580398a`**, asked 2026-12-04 17:18 IST
+  - Was doing: Privacy policy page 404 since repo went private
+  - Question: Steer Clear privacy policy is offline: how to host it?: How should the privacy policy be hosted again? Options: Small public policy repo / Make steer-clear public / GitHub Pro. Recommended: Small public policy repo.
+  - Plan per answer: Policy repo: create eladlaor/steer-clear-privacy public with Pages; update URL in store docs.
+<!-- /q steer-clear.c580398a -->
+<!-- /escalate-to-owner:open -->
+
+### Answered
+
+<!-- escalate-to-owner:answered -->
+<!-- /escalate-to-owner:answered -->
