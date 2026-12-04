@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- "Send me to" offers ready-made destinations in a dropdown (a random
+  Wikipedia article, Hacker News's most upvoted stories, a random xkcd comic)
+  alongside "Custom address"; picking one also names its button.
 - Export your settings to a file and import them in another browser (for
   example Chrome to Firefox): the settings page's new "Your data" panel shows
   "Replace N sites with M sites?" before anything changes, notes sites listed

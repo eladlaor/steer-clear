@@ -59,6 +59,11 @@ set time (for example **reddit.com for 5 min**). Depending on your
 settings the pause shows your reason, a paced breath, or asks "What did you
 come here for?" (what you type there is never saved).
 
+The destination is set under **Send me to** in Settings: pick a ready-made
+one (a random Wikipedia article, Hacker News's most upvoted stories, or a
+random xkcd comic) or **Custom address** to type your own. Each site can have
+its own.
+
 ---
 
 ## How long does a pass through to the site last?

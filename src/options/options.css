@@ -96,6 +96,11 @@ input[type="checkbox"] {
   margin-bottom: 0;
 }
 
+/* The custom address sits under the destination menu. */
+.destination-custom {
+  margin-top: 8px;
+}
+
 input:focus,
 select:focus,
 textarea:focus {

@@ -52,8 +52,8 @@ const defaultsForm = createSettingsForm($('defaults-form'), {
   mode: SettingsFormMode.DEFAULTS,
   idPrefix: SettingsFormMode.DEFAULTS,
   onPatch: updateDefaults,
-  onClear: (key) => {
-    throw new Error(`defaults cannot inherit; "${key}" has no default to fall back to`);
+  onClear: (keys) => {
+    throw new Error(`defaults cannot inherit; "${keys.join(', ')}" has no default to fall back to`);
   },
   onError: (message) => setStatus(message, true),
 });

@@ -27,9 +27,9 @@
   every tap target at least 44×44 CSS px.
 - CI (`.github/workflows/ci.yml`) runs all of the above plus the unit tests on
   every push and pull request. It holds no secrets and publishes nothing.
-- Before a release, `node tools/upgrade_check.mjs` and
-  `node tools/import_export_check.mjs` must pass (they need git tags and a
-  browser, so CI does not run them).
+- Before a release, `node tools/upgrade_check.mjs`,
+  `node tools/import_export_check.mjs` and `node tools/destination_check.mjs`
+  must pass (they need git tags or a browser, so CI does not run them).
 - Releasing: bump `version`, update the manifest test and the changelog
   together, build, then upload the same version to all three stores; see
   [Release to the three stores](#release-to-the-three-stores). Store
@@ -110,6 +110,7 @@ exactly that size.
 git fetch --tags        # upgrade_check needs the v1.0.0 tag
 node tools/upgrade_check.mjs
 node tools/import_export_check.mjs
+node tools/destination_check.mjs
 ```
 
 `upgrade_check.mjs` loads one unpacked-extension directory in Chromium and
@@ -125,6 +126,11 @@ works, and that 40 legacy sites upgrade and accept a 41st.
 `import_export_check.mjs` clicks "Export settings" on the real settings page,
 imports an edited copy with an invalid `bypassMinutes` (refused, storage
 unchanged), then imports a valid copy and confirms.
+
+`destination_check.mjs` drives the "Send me to" dropdown: the default shows the
+Wikipedia preset, picking Hacker News saves its address and name and the pause
+page's button follows, a custom address survives a reload, and a site's own
+preset returns to the default with "Use default".
 
 ---
 

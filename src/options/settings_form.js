@@ -27,6 +27,7 @@ import {
   SettingsFormMode,
 } from '../constants.js';
 import { PER_SITE_FIELDS, isWebUrl, resolveSettings } from '../background/settings_schema.js';
+import { DESTINATION_PRESETS, findDestinationPreset } from '../shared/destination_presets.js';
 import { createReasonsEditor } from './reasons_editor.js';
 import { createScheduleEditor } from './schedule_editor.js';
 
@@ -39,11 +40,13 @@ const STYLE_CHOICES = Object.freeze([
 
 /**
  * The fields, in display order. `kind` picks the control; `advanced` puts it
- * under the collapsed section; `id` is a stable anchor for links.
+ * under the collapsed section; `id` is a stable anchor for links; `clears`
+ * lists the keys "Use default" removes (default: the field's own key).
  */
 const FIELD_UI = Object.freeze([
   { key: 'reasons', kind: 'reasons', label: 'Remind me why' },
-  { key: 'target', kind: 'url', label: 'Send me to', placeholder: 'https://example.com' },
+  // A preset sets the name too, so "Use default" clears both together.
+  { key: 'target', kind: 'destination', label: 'Send me to', placeholder: 'https://example.com', clears: ['target', 'targetName'] },
   { key: 'targetName', kind: 'text', label: 'Call that place', hint: 'Shown on the button. Leave blank to show its address.', placeholder: 'Wikipedia' },
   { key: 'pauseStyle', kind: 'style', label: 'Pause style' },
   { key: 'schedule', kind: 'schedule', label: 'Pause only during', hint: 'Outside these times the site loads normally. A range that ends before it starts runs past midnight; 00:00 to 00:00 is the whole day.' },
@@ -55,6 +58,9 @@ const FIELD_UI = Object.freeze([
   { key: 'autoContinue', kind: 'checkbox', advanced: true, label: "Don't wait for me — go to my destination automatically", hint: 'The pause still appears, then moves on by itself unless you stop it.' },
   { key: 'countdownSeconds', kind: 'number', advanced: true, label: 'Go automatically after (seconds)', min: MIN_COUNTDOWN_SECONDS, max: MAX_COUNTDOWN_SECONDS },
 ]);
+
+/** The destination dropdown's option for an address the user types. */
+const CUSTOM_DESTINATION = 'custom';
 
 const INTENTION_AUTO_HINT = 'Off for the intention style: it waits for you to type.';
 
@@ -75,7 +81,7 @@ function el(tag, props = {}, children = []) {
  *
  * @param {HTMLElement} container
  * @param {{mode: 'defaults'|'site', idPrefix: string,
- *   onPatch: (patch: object) => void, onClear: (key: string) => void,
+ *   onPatch: (patch: object) => void, onClear: (keys: string[]) => void,
  *   onError: (message: string) => void}} options
  * @returns {{update: (defaults: object, site?: object) => void}}
  */
@@ -101,10 +107,12 @@ export function createSettingsForm(container, { mode, idPrefix, onPatch, onClear
     );
   };
 
+  const clearKeys = (key) => FIELD_UI.find((field) => field.key === key)?.clears ?? [key];
+
   // Blank text in site mode means "use the default", as it did in 1.x.
   const save = (key, value) => {
     const blank = value === '' || (Array.isArray(value) && value.length === 0);
-    if (isSite && blank) onClear(key);
+    if (isSite && blank) onClear(clearKeys(key));
     else onPatch({ [key]: value });
   };
 
@@ -117,9 +125,9 @@ export function createSettingsForm(container, { mode, idPrefix, onPatch, onClear
 
   for (const field of fields) {
     const id = field.id && !isSite ? field.id : `${idPrefix}-${field.key}`;
-    const control = buildControl(field, id, { save, saveLater, onError, isSite });
+    const control = buildControl(field, id, { save, saveLater, onPatch, onError, isSite });
     const useDefault = el('button', { type: 'button', className: 'link use-default', textContent: 'Use default', hidden: true });
-    useDefault.addEventListener('click', () => onClear(field.key));
+    useDefault.addEventListener('click', () => onClear(clearKeys(field.key)));
     const tag = el('span', { className: 'field-tag' });
     const head = el('div', { className: 'field-head' }, [control.label, ...(isSite ? [tag, useDefault] : [])]);
     const hint = el('p', { className: 'hint field-hint', id: `${id}-hint`, textContent: field.hint ?? '' });
@@ -168,10 +176,14 @@ export function createSettingsForm(container, { mode, idPrefix, onPatch, onClear
  *   described?: HTMLElement, describedBy?: string[]}} `described`: the element
  *   the field's hint describes; `describedBy`: further description ids.
  */
-function buildControl(field, id, { save, saveLater, onError, isSite }) {
+function buildControl(field, id, { save, saveLater, onPatch, onError, isSite }) {
   const label = el('label', { className: 'label', htmlFor: id, textContent: field.label });
   // Re-renders leave a field the user is typing in alone, unless forced.
   const typing = (node, force) => !force && node.contains(document.activeElement);
+  const checkUrl = (value) => {
+    if (value === '') return isSite ? '' : 'A default destination is required';
+    return isWebUrl(value) ? '' : 'The destination must be a full web address, like https://example.com';
+  };
 
   switch (field.kind) {
     case 'reasons': {
@@ -181,13 +193,48 @@ function buildControl(field, id, { save, saveLater, onError, isSite }) {
     case 'url':
     case 'text': {
       const input = el('input', { type: field.kind, id, placeholder: field.placeholder ?? '' });
-      const check = (value) => {
-        if (field.kind !== 'url') return '';
-        if (value === '') return isSite ? '' : 'A default destination is required';
-        return isWebUrl(value) ? '' : 'The destination must be a full web address, like https://example.com';
-      };
+      const check = field.kind === 'url' ? checkUrl : () => '';
       input.addEventListener('input', () => saveLater(field.key, input.value.trim(), check));
       return { label, input, described: input, set: (value, force) => typing(input, force) || (input.value = value) };
+    }
+    case 'destination': {
+      // A preset saves its address and name in one patch; "Custom address"
+      // reveals the address field, which saves as the plain URL field did.
+      const options = [
+        ...DESTINATION_PRESETS.map((preset) => el('option', { value: preset.id, textContent: preset.label })),
+        el('option', { value: CUSTOM_DESTINATION, textContent: 'Custom address' }),
+      ];
+      const select = el('select', { id }, options);
+      const input = el('input', {
+        type: 'url',
+        id: `${id}-custom`,
+        className: 'destination-custom',
+        placeholder: field.placeholder ?? '',
+      });
+      input.setAttribute('aria-label', 'Custom destination address');
+      const box = el('div', { className: 'destination' }, [select, input]);
+      // Picking "Custom address" saves nothing yet, so a re-render must not
+      // flip the menu back to the preset still stored.
+      let customChosen = false;
+      select.addEventListener('change', () => {
+        const preset = DESTINATION_PRESETS.find((entry) => entry.id === select.value);
+        customChosen = !preset;
+        input.hidden = Boolean(preset);
+        if (preset) {
+          onPatch({ target: preset.target, targetName: preset.name });
+          return;
+        }
+        input.focus();
+      });
+      input.addEventListener('input', () => saveLater(field.key, input.value.trim(), checkUrl));
+      const set = (value, force) => {
+        if (typing(box, force)) return;
+        const preset = customChosen ? null : findDestinationPreset(value);
+        select.value = preset ? preset.id : CUSTOM_DESTINATION;
+        input.hidden = Boolean(preset);
+        input.value = preset ? '' : value;
+      };
+      return { label, input: box, described: select, set };
     }
     case 'style': {
       const select = el('select', { id }, STYLE_CHOICES.map(([value, text]) => el('option', { value, textContent: text })));

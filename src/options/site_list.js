@@ -119,7 +119,7 @@ export function createSiteList(dom) {
       mode: SettingsFormMode.SITE,
       idPrefix: `site-${siteId}`,
       onPatch: (patch) => send({ type: MessageType.UPDATE_SITE, siteId, setOverrides: patch }, 'Saved'),
-      onClear: (key) => send({ type: MessageType.UPDATE_SITE, siteId, clearOverrides: [key] }, 'Using the default'),
+      onClear: (keys) => send({ type: MessageType.UPDATE_SITE, siteId, clearOverrides: keys }, 'Using the default'),
       onError: (message) => dom.setStatus(message, true),
     });
 

@@ -24,7 +24,8 @@
   plus `web-ext lint`.
 - Before a release, also run the two browser checks that need git history or
   a download: `node tools/upgrade_check.mjs` (1.0.0 upgrade, corrupt item,
-  rollback, 40+ sites) and `node tools/import_export_check.mjs`.
+  rollback, 40+ sites), `node tools/import_export_check.mjs` and
+  `node tools/destination_check.mjs` (the "Send me to" dropdown).
 - Pure logic is covered by unit tests; pages and browser behavior by the
   manual matrix below. Where a manual check is automated in Chromium, the
   table says so, and Firefox still needs the hand run.
@@ -42,6 +43,7 @@
 | Firefox lint | `npx --yes web-ext@<pinned> lint --source-dir dist/firefox --warnings-as-errors` | The validator addons.mozilla.org runs |
 | Phone width | `node tools/mobile_audit.mjs` | Every page and state, including popup, onboarding, the import preview and a damaged site item, at 360×740: no sideways scroll, 44×44 px targets |
 | Upgrade | `node tools/upgrade_check.mjs` | G5-A M1–M4 in Chromium: 1.0.0 (from the `v1.0.0` tag) to this tree and back in one profile |
+| Destination dropdown | `node tools/destination_check.mjs` | `knowledge/plans/DESTINATION_PRESETS.md` browser tests 1–4 in Chromium, through the real settings page and pause page |
 | Export and import | `node tools/import_export_check.mjs` | G5-B M2 and the export half of M1 in Chromium, through the real settings page |
 | Screenshots | `node tools/screenshots.mjs --out <dir>` | Five 1280×800 listing shots and the 440×280 promo tile; fails on a wrong size |
 
@@ -159,6 +161,7 @@ Firefox desktop (`about:debugging` → reload after replacing the folder).
 |---|---|---|---|---|
 | 2026-10-17 | G5-A M1–M4 (`tools/upgrade_check.mjs`) | Playwright Chromium build 1248 | Pass | 1.0.0 from the `v1.0.0` tag; reload via chrome://extensions in developer mode |
 | 2026-10-17 | G5-B M2 and M1 export half (`tools/import_export_check.mjs`) | Playwright Chromium build 1248 | Pass | Message: "defaults.bypassMinutes must be one of 1, 5, 15, 30, got 7" |
+| 2026-12-04 | Destination dropdown (`tools/destination_check.mjs`) | Playwright 1.64.0 Chromium | Pass | Hacker News preset, custom address, per-site preset and "Use default" |
 | 2026-10-17 | Phone-width audit incl. import states | Playwright Chromium build 1248 | Pass | 23 states |
 | 2026-10-17 | Release-readiness: unit suite, both builds, `web-ext@10.7.0 lint --warnings-as-errors`, phone-width audit, screenshots regenerated | Node 26.11.1; Playwright Chromium | Pass | 569 unit tests; lint 0 errors, 0 warnings, 0 notices |
 | — | G1, G2, G3, G4 M1–M9, G5-A in Firefox, G5-B M1 import in Firefox | — | Not run yet | Onboarding timings and prompt wording still to record |
