@@ -23,6 +23,12 @@ pick it up with `escalate.py check`.
   - Question: Steer Clear privacy policy is offline: how to host it?: How should the privacy policy be hosted again? Options: Small public policy repo / Make steer-clear public / GitHub Pro. Recommended: Small public policy repo.
   - Plan per answer: Policy repo: create eladlaor/steer-clear-privacy public with Pages; update URL in store docs.
 <!-- /q steer-clear.c580398a -->
+<!-- q steer-clear.37961a8a kind=question cursor=3 -->
+- **`steer-clear.37961a8a`**, asked 2026-12-04 17:19 IST
+  - Was doing: Steer Clear release automation and 2.0.0 upload
+  - Question: Steer Clear: please sign in to the Chrome Web Store dashboard in Chrome (the tab I left open says 'Verify that it's you') and reply 'signed in'. Why I can't: Google asks for your password, and I'm not allowed to type passwords. It's needed once, to add the release robot's email to the dashboard and to upload 2.0.0's new listing text and screenshots, which Google's API can't change. Everything else I'm doing myself. No cost.
+  - Plan per answer: After sign-in: add robot email in dashboard Account, read publisher id, do the 2.0.0 listing pass, submit.
+<!-- /q steer-clear.37961a8a -->
 <!-- /escalate-to-owner:open -->
 
 ### Answered
