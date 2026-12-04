@@ -1,0 +1,66 @@
+# Pushing a version tag (vX.Y.Z) submits that version to the Chrome Web Store.
+#
+# Keyless: GitHub's OIDC token is exchanged through Workload Identity
+# Federation for a short-lived token of the release service account, which
+# the Web Store dashboard's Account page authorizes. No secret is stored.
+# The Google side is limited to this repository (attribute condition on the
+# provider). Listing text and screenshots are not touched; they change only in
+# the dashboard. See the release-extension skill and DEVOPS_GUIDE.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  WEB_EXT_VERSION: 10.7.0
+  WIF_PROVIDER: projects/601992908128/locations/global/workloadIdentityPools/github/providers/github
+  SERVICE_ACCOUNT: cws-publisher@steer-clear-release.iam.gserviceaccount.com
+
+jobs:
+  chrome-web-store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Unit tests
+        run: node --test tests/unit/*.js
+
+      - name: Build both packages
+        run: node tools/build.mjs
+
+      - name: Lint the Firefox package
+        run: npx --yes "web-ext@${WEB_EXT_VERSION}" lint --source-dir dist/firefox --warnings-as-errors
+
+      - name: Get a Chrome Web Store token
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
+      - name: Upload and submit for review
+        run: node tools/cws_publish.mjs publish
+        env:
+          CWS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+
+      - name: Keep the store zips
+        uses: actions/upload-artifact@v4
+        with:
+          name: steer-clear-release-${{ github.ref_name }}
+          path: dist/*.zip
+          if-no-files-found: error

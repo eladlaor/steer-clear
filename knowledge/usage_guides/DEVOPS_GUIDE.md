@@ -31,7 +31,10 @@
   `node tools/import_export_check.mjs` must pass (they need git tags and a
   browser, so CI does not run them).
 - Releasing: bump `version`, update the manifest test and the changelog
-  together, build, then upload the same version to all three stores; see
+  together, then push a `vX.Y.Z` tag: `.github/workflows/release.yml` uploads
+  the Chrome package and submits it for review with no stored secret. The
+  `release-extension` project skill (`.claude/skills/release-extension/`) runs
+  the whole procedure; see
   [Release to the three stores](#release-to-the-three-stores). Store
   submission details live in `knowledge/setup/SUBMISSION_STEPS.md`.
 
@@ -155,18 +158,30 @@ The same version ships to all three stores.
    change; `tests/unit/privacy_disclosures.test.js` fails until they name it.
 3. Run the unit tests, the build, `web-ext lint`, the phone-width audit, and
    the two browser checks above.
-4. Upload:
+4. Upload. For the Chrome Web Store this is automatic: push the tag
+   `vX.Y.Z` and `.github/workflows/release.yml` tests, builds, uploads and
+   submits for review (`tools/cws_publish.mjs`, Chrome Web Store API v2). It
+   authenticates keylessly: GitHub's sign-in token is exchanged (Workload
+   Identity Federation, Google Cloud project `steer-clear-release`, limited to
+   this repository) for a short-lived token of
+   `cws-publisher@steer-clear-release.iam.gserviceaccount.com`, which the
+   dashboard's **Account** page authorizes. The API changes only the package:
+   when listing text, screenshots or privacy answers changed, save them as a
+   dashboard draft **before** pushing the tag. Laptop fallback:
+   `node tools/cws_publish.mjs publish --impersonate`; review status:
+   `node tools/cws_publish.mjs status --impersonate`. The other stores are
+   still manual:
 
 | Store | Package | Listing copy | Steps |
 |---|---|---|---|
-| Chrome Web Store | `dist/steer-clear-chrome-<version>.zip` | `store/LISTING.md` | `knowledge/setup/SUBMISSION_STEPS.md` |
+| Chrome Web Store | `dist/steer-clear-chrome-<version>.zip` (automated) | `store/LISTING.md` | `.claude/skills/release-extension/SKILL.md` |
 | Edge Add-ons (Partner Center) | the same Chrome zip | `store/LISTING_EDGE.md` | `knowledge/setup/SUBMISSION_STEPS.md` |
 | addons.mozilla.org | `dist/steer-clear-firefox-<version>.zip` | `store/LISTING_FIREFOX.md` | `knowledge/setup/SUBMISSION_STEPS.md` |
 
 5. Re-check the comparison sentence against the named competitors' current
    manifests and record the date in `knowledge/setup/STORE_PRESENCE.md`.
-6. Tag the release commit `vX.Y.Z` once the first store accepts it.
-   `tools/upgrade_check.mjs` upgrades from `v1.0.0` (its `RELEASED_TAG`);
+6. The `vX.Y.Z` tag is the release trigger (step 4), so tag only a commit
+   that passed every check. `tools/upgrade_check.mjs` upgrades from `v1.0.0` (its `RELEASED_TAG`);
    point it at the newest published tag when the next storage change lands.
 
 ---

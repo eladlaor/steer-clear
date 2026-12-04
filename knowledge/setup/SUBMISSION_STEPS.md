@@ -47,12 +47,13 @@ As of 2026-10-16 — **approved and live on the Web Store; not yet announced**:
 |---|---|
 | Developer registration ($5) | **Done.** Dashboard is live; the account has a 2-item extension limit, Steer Clear uses one |
 | Publisher account settings | **Done.** Publisher name `eladlaor`; contact email set and verified |
-| Privacy policy hosted | **Done.** Repo is public; GitHub Pages serves `main` at `https://eladlaor.github.io/steer-clear/store/PRIVACY_POLICY` (verified rendering 2026-10-02) |
+| Privacy policy hosted | **Broken since the repo went private** (found 2026-12-04): `https://eladlaor.github.io/steer-clear/store/PRIVACY_POLICY` returns 404 because free GitHub Pages does not serve private repos. Proposed fix: a small public repo holding only the policy; awaiting the owner's choice |
 | Package, screenshots, listing text | **Done** |
 | Submitted | **Done, 2026-10-02.** Version 1.0.0, item ID `fooahacimdgjcfoofpijkpmgiaghinbn` |
 | Review | **Passed.** Listing is live at `https://chromewebstore.google.com/detail/steer-clear/fooahacimdgjcfoofpijkpmgiaghinbn` (verified 2026-10-15) |
 | Public launch announcement | **Not yet.** Held pending competitive research; the draft is in `store/LISTING.md` |
-| 2.0.0 package and listing text | **Ready on the branch** (2026-10-17): `dist/steer-clear-chrome-2.0.0.zip`, `dist/steer-clear-firefox-2.0.0.zip`, `store/LISTING*.md`. Not uploaded |
+| 2.0.0 package and listing text | **On `main`** (2026-12-04, includes the destination cards). Not uploaded: needs the dashboard listing pass (new listing text, screenshots, privacy answers, policy link), then the `v2.0.0` tag |
+| Release automation | **Built** (2026-12-04): `v*` tags run `.github/workflows/release.yml`, keyless via Google Cloud project `steer-clear-release`. Waiting on: the robot's email added on the dashboard's Account page, and `CWS_PUBLISHER_ID` in `tools/tool_constants.mjs`. Procedure: `.claude/skills/release-extension/SKILL.md` |
 | Edge Add-ons | **Not started.** Partner Center account and the 1.0.0 upload come first (`store/LISTING_EDGE.md`) |
 | Firefox Add-ons | **Not started.** Slug `steer-clear` free on 2026-10-17; ask AMO about the data-collection category first (`store/LISTING_FIREFOX.md`) |
 

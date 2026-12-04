@@ -1,0 +1,101 @@
+---
+name: release-extension
+description: Release a new Steer Clear version to the Chrome Web Store end to end — pick the version, bump manifest/test/changelog, run every gate, do the dashboard listing pass only when listing text, screenshots or privacy answers changed, tag, and let the keyless GitHub release workflow upload and submit for review; then confirm the store shows it pending review. Use when the user says "release", "ship a new version", "publish to the store", "deploy the extension", "bump the version", "upload the new zip", "submit for review", or asks when they can update the extension.
+---
+
+# Release Steer Clear to the Chrome Web Store
+
+A release is **one pushed tag**. `.github/workflows/release.yml` builds, tests
+and lints the tagged commit, gets a short-lived token for the release robot
+account through GitHub's keyless sign-in, uploads
+`dist/steer-clear-chrome-<version>.zip` and submits it for review
+(`tools/cws_publish.mjs`). Chrome updates every user on its own once Google
+approves it (usually 1–3 days).
+
+The API changes **only the package**. Listing text, screenshots, the privacy
+policy link and the Privacy-practices answers change only in the developer
+dashboard, so a release that touches them needs the dashboard pass (step 3)
+before the tag.
+
+## One-time setup (done 2026-12-04; check, don't redo)
+
+| Piece | Value |
+|---|---|
+| Google Cloud project | `steer-clear-release` (owner eladlaor88@gmail.com) |
+| Robot account | `cws-publisher@steer-clear-release.iam.gserviceaccount.com`, no key file |
+| Keyless GitHub link | Workload Identity pool `github`, provider `github`, limited to repo `eladlaor/steer-clear` |
+| Dashboard | The robot's email is added under **Account** (API access); only one robot per publisher |
+| Ids | `CWS_ITEM_ID`, `CWS_PUBLISHER_ID`, `CWS_SERVICE_ACCOUNT` in `tools/tool_constants.mjs` |
+
+If `CWS_PUBLISHER_ID` is empty or the robot is not on the dashboard's Account
+page, finish that first (dashboard → Publisher → Settings shows the id).
+
+## Steps
+
+1. **Preflight.** On `main`, clean, `git pull --ff-only`. Find the last
+   released tag (`git tag --sort=-v:refname | head -1`) and read
+   `git log <tag>..HEAD`.
+2. **Pick the version** (semver): fix → patch, new feature → minor, a change
+   that breaks stored settings or drops a feature → major. The store refuses a
+   version it has seen, so never reuse one, even after a failed run.
+3. **Dashboard pass, only if needed.** Needed when `git diff <tag>..HEAD`
+   touches `store/LISTING.md`, `store/screenshots/`, `store/PRIVACY_POLICY.md`,
+   or the manifest's `permissions`/`host_permissions`/`optional_host_permissions`.
+   Drive the dashboard in Chrome with claude-in-chrome
+   (`https://chrome.google.com/webstore/devconsole` → the item): paste the
+   changed **Store listing** fields from `store/LISTING.md`, upload changed
+   screenshots, update **Privacy** answers, and **Save draft** — do not press
+   Submit; the tag's publish call submits the saved draft with the package.
+   If Google asks "Verify that it's you", that needs the owner's password:
+   ask through `escalate-to-owner` and wait. Never type a password.
+4. **Bump**, in one commit:
+   - `version` in `src/manifest.json`
+   - `RELEASE_VERSION` in `tests/unit/manifest.test.js`
+   - `CHANGELOG.md`: move `[Unreleased]` entries into `## [X.Y.Z] - <today>`
+     and add its compare link (this repo's tests read the changelog, so it stays).
+5. **Gates** — all must pass, fail fast on the first failure:
+   ```bash
+   node --test tests/unit/*.js
+   node tools/build.mjs
+   npx --yes web-ext@10.7.0 lint --source-dir dist/firefox --warnings-as-errors
+   node tools/mobile_audit.mjs
+   node tools/upgrade_check.mjs
+   node tools/import_export_check.mjs
+   node tools/destination_check.mjs
+   ```
+   The browser checks need Playwright (`npm i -g playwright@1.64.0`).
+6. **Ship.** Commit `Release X.Y.Z`, push `main`, then
+   `git tag -a vX.Y.Z -m "Release X.Y.Z"` and `git push origin vX.Y.Z`.
+7. **Watch the run:** `gh run list --workflow release.yml --limit 1`, then
+   `gh run watch <id> --exit-status`. On failure read
+   `gh run view <id> --log-failed`, fix on `main`, and release the next patch
+   version (step 2: versions are never reused once uploaded).
+8. **Confirm** with `node tools/cws_publish.mjs status --impersonate`:
+   `submittedItemRevisionStatus.state` should be `PENDING_REVIEW` with the new
+   `crxVersion`. Report: version, state, and that Chrome updates users after
+   approval. Record the date in the status table of
+   `knowledge/setup/SUBMISSION_STEPS.md`.
+
+## Laptop fallback
+
+Without GitHub (or to retry a failed upload of the same commit):
+`node tools/build.mjs && node tools/cws_publish.mjs publish --impersonate`.
+It mints the robot's token with the owner's `gcloud` login.
+
+## Not automated yet
+
+- **Firefox (addons.mozilla.org)** and **Edge Add-ons** have no listing yet;
+  see `knowledge/setup/SUBMISSION_STEPS.md`. Once they exist, add
+  `web-ext sign` (AMO API key) and the Edge publish API as jobs in
+  `release.yml`.
+- **Cancelling a submission:** dashboard, or the API's `cancelSubmission`.
+
+## Failure signatures
+
+| Message | Meaning | Fix |
+|---|---|---|
+| `HTTP 403 ... does not have permission` | Robot not on the dashboard's Account page, or wrong publisher id | Add it / fix `CWS_PUBLISHER_ID` |
+| `upload failed with state FAILED` | Bad package or version not increased | Check the manifest version against the store's |
+| `publish returned state REJECTED` / warnings error | Policy validation failed | Read the dashboard's message; fix and release a new patch |
+| `tag vX does not match manifest version Y` | Tagged the wrong commit | Bump properly and tag the next version |
+| Publish refused after a visibility change | The API can't publish after a manual visibility change | Publish once from the dashboard, then the API works again |

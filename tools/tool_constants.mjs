@@ -28,3 +28,18 @@ export const MOBILE_VIEWPORT = Object.freeze({ width: 360, height: 740 });
 
 /** Smallest tap target, in CSS px (WCAG 2.5.5 AAA, Apple and Android guidance). */
 export const MIN_TOUCH_TARGET_PX = 44;
+
+/*
+ * Chrome Web Store releases (tools/cws_publish.mjs, .github/workflows/release.yml).
+ * None of these is a secret: access comes from a short-lived token for the
+ * service account, minted keylessly by GitHub or by the owner's gcloud login.
+ */
+
+/** The Steer Clear item (same as its extension id). */
+export const CWS_ITEM_ID = 'fooahacimdgjcfoofpijkpmgiaghinbn';
+
+/** Developer dashboard → Publisher → Settings. */
+export const CWS_PUBLISHER_ID = '';
+
+/** The robot account the dashboard's Account page lists for API access. */
+export const CWS_SERVICE_ACCOUNT = 'cws-publisher@steer-clear-release.iam.gserviceaccount.com';
