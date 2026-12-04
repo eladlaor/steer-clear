@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-10-17
+
 ### Added
 
 - Choose where the destination button goes from cards in Settings: a random
@@ -14,19 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   popular AI threads on Hacker News, a fresh Hebrew AI news story from
   letsai.co.il, a random quote, travel guide or xkcd comic, or your own
   address. Works for all sites or per site.
-
-### Changed
-
-- An unnamed built-in destination now shows its card name on the pause-page
-  button (for example "Random article") instead of the site's address.
-- The privacy policy and store listings disclose the one opt-in network
-  request: the Hebrew AI news destination reads letsai.co.il's public news
-  feed, only after access to that site is granted and the button is pressed.
-
-## [2.0.0] - 2026-10-17
-
-### Added
-
 - Export your settings to a file and import them in another browser (for
   example Chrome to Firefox): the settings page's new "Your data" panel shows
   "Replace N sites with M sites?" before anything changes, notes sites listed
@@ -95,6 +84,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- An unnamed built-in destination now shows its card name on the pause-page
+  button (for example "Random article") instead of the site's address.
+- The privacy policy and store listings disclose the one opt-in network
+  request: the Hebrew AI news destination reads letsai.co.il's public news
+  feed, only after access to that site is granted and the button is pressed.
 - Settings are stored one site per sync item under new keys, so the list is
   no longer capped by the 8 KB per-item sync limit; the 1.x settings item is
   read but never modified, so rolling back to 1.x finds it intact.
