@@ -2,8 +2,14 @@
  * Upload the built Chrome package to the Chrome Web Store and submit it for
  * review, or report the item's review status.
  *
- *   node tools/cws_publish.mjs publish [--impersonate]
+ *   node tools/cws_publish.mjs publish [--impersonate]   upload, then submit
+ *   node tools/cws_publish.mjs upload  [--impersonate]   upload only (draft)
+ *   node tools/cws_publish.mjs submit  [--impersonate]   submit the saved draft
  *   node tools/cws_publish.mjs status  [--impersonate]
+ *
+ * `upload` then `submit` lets listing or privacy edits be saved in the
+ * dashboard in between (it shows fields for a new permission only once the
+ * package that adds it is uploaded).
  *
  * The token comes from CWS_ACCESS_TOKEN (GitHub's release workflow sets it),
  * or with --impersonate from the owner's gcloud login, impersonating the
@@ -17,7 +23,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CWS_SCOPE, fetchStatus, releaseToStore } from './cws_api.mjs';
+import { CWS_SCOPE, fetchStatus, submitForReview, uploadPackage, versionInStore } from './cws_api.mjs';
 import {
   BuildTarget,
   CWS_ITEM_ID,
@@ -30,7 +36,7 @@ import {
 } from './tool_constants.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const Command = Object.freeze({ PUBLISH: 'publish', STATUS: 'status' });
+const Command = Object.freeze({ PUBLISH: 'publish', UPLOAD: 'upload', SUBMIT: 'submit', STATUS: 'status' });
 
 const IAM_CREDENTIALS_URL = 'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts';
 
@@ -92,20 +98,36 @@ async function main() {
     return;
   }
 
-  const version = releaseVersion();
-  const zipPath = path.join(ROOT, DIST_DIR_NAME, `${ZIP_NAME_PREFIX}-${BuildTarget.CHROME}-${version}.zip`);
-  if (!existsSync(zipPath)) throw new Error(`cws_publish: ${zipPath} not found; run node tools/build.mjs`);
+  const item = { fetch, token, publisherId: CWS_PUBLISHER_ID, itemId: CWS_ITEM_ID };
 
-  console.log(`[cws-publish] uploading ${path.basename(zipPath)}`);
-  const result = await releaseToStore({
-    fetch,
-    token,
-    publisherId: CWS_PUBLISHER_ID,
-    itemId: CWS_ITEM_ID,
-    zipBytes: new Uint8Array(readFileSync(zipPath)),
-    version,
-  });
-  console.log(`[cws-publish] version ${result.version} submitted: ${result.state}`);
+  // A release whose listing changed was uploaded and submitted by hand
+  // before its tag; the tag's run then has nothing left to do.
+  if (command === Command.PUBLISH) {
+    const version = releaseVersion();
+    const status = await fetchStatus({
+      fetch,
+      auth: { Authorization: `Bearer ${token}` },
+      name: `publishers/${CWS_PUBLISHER_ID}/items/${CWS_ITEM_ID}`,
+    });
+    const state = versionInStore(status, version);
+    if (state) {
+      console.log(`[cws-publish] version ${version} is already in the store (${state}); nothing to do`);
+      return;
+    }
+  }
+
+  if (command !== Command.SUBMIT) {
+    const version = releaseVersion();
+    const zipPath = path.join(ROOT, DIST_DIR_NAME, `${ZIP_NAME_PREFIX}-${BuildTarget.CHROME}-${version}.zip`);
+    if (!existsSync(zipPath)) throw new Error(`cws_publish: ${zipPath} not found; run node tools/build.mjs`);
+    console.log(`[cws-publish] uploading ${path.basename(zipPath)}`);
+    await uploadPackage({ ...item, zipBytes: new Uint8Array(readFileSync(zipPath)), version });
+    console.log(`[cws-publish] version ${version} uploaded as the draft package`);
+  }
+  if (command !== Command.UPLOAD) {
+    const { state } = await submitForReview(item);
+    console.log(`[cws-publish] submitted for review: ${state}`);
+  }
 }
 
 main().catch((error) => {

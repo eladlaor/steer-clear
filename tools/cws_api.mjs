@@ -61,6 +61,14 @@ async function call(fetch, label, url, init) {
   return body;
 }
 
+/** The item's resource name and auth header, after checking the inputs. */
+function target({ token, publisherId, itemId }) {
+  requireText(token, 'token');
+  requireText(publisherId, 'publisherId');
+  requireText(itemId, 'itemId');
+  return { name: `publishers/${publisherId}/items/${itemId}`, auth: { Authorization: `Bearer ${token}` } };
+}
+
 /**
  * Upload `zipBytes`, wait until the store has processed it, check its
  * version, then submit it for review.
@@ -70,7 +78,20 @@ async function call(fetch, label, url, init) {
  *   maxPolls?: number}} options
  * @returns {Promise<{version: string, state: string}>}
  */
-export async function releaseToStore({
+export async function releaseToStore(options) {
+  const { version } = await uploadPackage(options);
+  const { state } = await submitForReview(options);
+  return { version, state };
+}
+
+/**
+ * Upload `zipBytes` as the item's new draft package and wait until the store
+ * has processed it. Submits nothing: listing edits can follow in the
+ * dashboard before `submitForReview`.
+ *
+ * @returns {Promise<{version: string}>}
+ */
+export async function uploadPackage({
   fetch,
   token,
   publisherId,
@@ -80,16 +101,11 @@ export async function releaseToStore({
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   maxPolls = DEFAULT_MAX_POLLS,
 }) {
-  requireText(token, 'token');
-  requireText(publisherId, 'publisherId');
-  requireText(itemId, 'itemId');
+  const { name, auth } = target({ token, publisherId, itemId });
   requireText(version, 'version');
   if (!(zipBytes instanceof Uint8Array) || zipBytes.length === 0) {
     throw new Error('cws_api: zip bytes are required');
   }
-
-  const name = `publishers/${publisherId}/items/${itemId}`;
-  const auth = { Authorization: `Bearer ${token}` };
 
   const upload = await call(fetch, 'upload', `${API_ROOT}/upload/v2/${name}:upload`, {
     method: 'POST',
@@ -107,7 +123,18 @@ export async function releaseToStore({
   if (uploadedVersion !== undefined && uploadedVersion !== version) {
     throw new Error(`cws_api: the store received version ${uploadedVersion}, expected ${version}`);
   }
+  return { version };
+}
 
+/**
+ * Submit the item's current draft (package and listing) for review; it is
+ * published as soon as Google approves it.
+ *
+ * @param {{fetch: Function, token: string, publisherId: string, itemId: string}} options
+ * @returns {Promise<{state: string}>}
+ */
+export async function submitForReview({ fetch, token, publisherId, itemId }) {
+  const { name, auth } = target({ token, publisherId, itemId });
   const published = await call(fetch, 'publish', `${API_ROOT}/v2/${name}:publish`, {
     method: 'POST',
     headers: { ...auth, 'Content-Type': 'application/json' },
@@ -116,7 +143,7 @@ export async function releaseToStore({
   if (!SUBMITTED_STATES.includes(published.state)) {
     throw new Error(`cws_api: publish returned state ${published.state}`);
   }
-  return { version, state: published.state };
+  return { state: published.state };
 }
 
 /**
@@ -137,6 +164,23 @@ async function waitForUpload({ fetch, auth, name, sleep, maxPolls }) {
     }
   }
   throw new Error(`cws_api: upload still in progress after ${maxPolls} checks`);
+}
+
+/**
+ * The state of the revision already carrying `version` (submitted first,
+ * then published), or null when the store has not seen it as either.
+ *
+ * @param {object} status A fetchStatus answer.
+ * @param {string} version
+ * @returns {string|null}
+ */
+export function versionInStore(status, version) {
+  for (const revision of [status.submittedItemRevisionStatus, status.publishedItemRevisionStatus]) {
+    if (revision?.distributionChannels?.some((channel) => channel.crxVersion === version)) {
+      return revision.state;
+    }
+  }
+  return null;
 }
 
 /**

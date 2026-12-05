@@ -44,11 +44,17 @@ page, finish that first (dashboard → Publisher → Settings shows the id).
    **Only the owner can do this step.** Chrome forbids every extension,
    claude-in-chrome included, from scripting Web Store pages ("The extensions
    gallery cannot be scripted"), and signing in needs the owner's password.
-   Ask through `escalate-to-owner`, listing exactly which fields changed and
-   their new text (from `store/LISTING.md`) and which screenshots to replace,
-   and ask him to **Save draft**, not Submit: the tag's publish call submits
-   the saved draft together with the package. Wait for his "saved" before
-   step 6.
+   Do it **after** steps 4–5, in this order:
+   1. `node tools/cws_publish.mjs upload --impersonate` — uploads the package
+      as the draft (the dashboard shows fields for a new permission only once
+      the package that adds it is uploaded).
+   2. Ask through `escalate-to-owner`: which fields changed, where their text
+      is (`store/LISTING.md` on GitHub; every field is a code block with a copy
+      button), which screenshots to replace (`store/screenshots/`), and to
+      press **Save draft**, not Submit. Wait for his "saved".
+   3. `node tools/cws_publish.mjs submit --impersonate`.
+   Then push the tag as usual (step 6): the workflow sees the version is
+   already in the store and does nothing.
 4. **Bump**, in one commit:
    - `version` in `src/manifest.json`
    - `RELEASE_VERSION` in `tests/unit/manifest.test.js`

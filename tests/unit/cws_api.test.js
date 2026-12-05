@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CWS_SCOPE, releaseToStore, submitForReview, uploadPackage } from '../../tools/cws_api.mjs';
+import { CWS_SCOPE, releaseToStore, submitForReview, uploadPackage, versionInStore } from '../../tools/cws_api.mjs';
 
 const ITEM = { publisherId: 'pub-1', itemId: 'abcdefghijklmnopabcdefghijklmnop' };
 const NAME = `publishers/${ITEM.publisherId}/items/${ITEM.itemId}`;
@@ -122,5 +122,36 @@ test('missing ids, token or zip fail before any request', async () => {
   await assert.rejects(release(fetch, { token: '' }), /token/);
   await assert.rejects(release(fetch, { zipBytes: new Uint8Array() }), /zip/);
   await assert.rejects(release(fetch, { version: '' }), /version/);
+  assert.equal(calls.length, 0);
+});
+
+test('uploadPackage uploads without submitting', async () => {
+  const { fetch, calls } = fakeFetch([{ body: { uploadState: 'SUCCEEDED', crxVersion: '2.0.1' } }]);
+  const result = await uploadPackage({ fetch, token: 'tok', ...ITEM, zipBytes: ZIP, version: '2.0.1', sleep: noSleep });
+  assert.deepEqual(result, { version: '2.0.1' });
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /:upload$/);
+});
+
+test('submitForReview submits the saved draft without uploading', async () => {
+  const { fetch, calls } = fakeFetch([{ body: { state: 'PENDING_REVIEW' } }]);
+  const result = await submitForReview({ fetch, token: 'tok', ...ITEM });
+  assert.deepEqual(result, { state: 'PENDING_REVIEW' });
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /:publish$/);
+});
+
+test('versionInStore finds a version in the submitted or published revision', () => {
+  const revision = (state, crxVersion) => ({ state, distributionChannels: [{ crxVersion, deployPercentage: 100 }] });
+  assert.equal(versionInStore({ submittedItemRevisionStatus: revision('PENDING_REVIEW', '2.0.0') }, '2.0.0'), 'PENDING_REVIEW');
+  assert.equal(versionInStore({ publishedItemRevisionStatus: revision('PUBLISHED', '2.0.0') }, '2.0.0'), 'PUBLISHED');
+  assert.equal(versionInStore({ publishedItemRevisionStatus: revision('PUBLISHED', '1.0.0') }, '2.0.0'), null);
+  assert.equal(versionInStore({}, '2.0.0'), null);
+});
+
+test('submitForReview needs a token and ids before any request', async () => {
+  const { fetch, calls } = fakeFetch([]);
+  await assert.rejects(submitForReview({ fetch, token: '', ...ITEM }), /token/);
+  await assert.rejects(submitForReview({ fetch, token: 'tok', ...ITEM, itemId: '' }), /itemId/);
   assert.equal(calls.length, 0);
 });
