@@ -14,8 +14,8 @@ approves it (usually 1–3 days).
 
 The API changes **only the package**. Listing text, screenshots, the privacy
 policy link and the Privacy-practices answers change only in the developer
-dashboard, so a release that touches them needs the dashboard pass (step 3)
-before the tag.
+dashboard, so a release that touches them needs the dashboard pass (step 3),
+which `tools/cws_dashboard.mjs` automates in a dedicated Chrome window.
 
 ## One-time setup (done 2026-12-04; check, don't redo)
 
@@ -24,11 +24,12 @@ before the tag.
 | Google Cloud project | `steer-clear-release` (owner eladlaor88@gmail.com) |
 | Robot account | `cws-publisher@steer-clear-release.iam.gserviceaccount.com`, no key file |
 | Keyless GitHub link | Workload Identity pool `github`, provider `github`, limited to repo `eladlaor/steer-clear` |
-| Dashboard | The robot's email is added under **Account** (API access); only one robot per publisher |
+| Dashboard | The robot is listed under **PUBLISHER → Settings → Service account** (added 2026-12-05). Google's docs say "Account section"; the real place is Settings. One robot per publisher |
 | Ids | `CWS_ITEM_ID`, `CWS_PUBLISHER_ID`, `CWS_SERVICE_ACCOUNT` in `tools/tool_constants.mjs` |
+| Dashboard browser | Dedicated Chrome profile `~/.cache/steer-clear-cws-browser`, signed in by the owner 2026-12-05 |
 
-If `CWS_PUBLISHER_ID` is empty or the robot is not on the dashboard's Account
-page, finish that first (dashboard → Publisher → Settings shows the id).
+Check access with `node tools/cws_publish.mjs status --impersonate`: a 403
+means the robot is not on the Settings page.
 
 ## Steps
 
@@ -41,18 +42,28 @@ page, finish that first (dashboard → Publisher → Settings shows the id).
 3. **Dashboard pass, only if needed.** Needed when `git diff <tag>..HEAD`
    touches `store/LISTING.md`, `store/screenshots/`, `store/PRIVACY_POLICY.md`,
    or the manifest's `permissions`/`host_permissions`/`optional_host_permissions`.
-   **Only the owner can do this step.** Chrome forbids every extension,
-   claude-in-chrome included, from scripting Web Store pages ("The extensions
-   gallery cannot be scripted"), and signing in needs the owner's password.
-   Do it **after** steps 4–5, in this order:
+   **Do not use claude-in-chrome here:** Chrome forbids every extension from
+   scripting Web Store pages ("The extensions gallery cannot be scripted").
+   `tools/cws_dashboard.mjs` drives a separate Playwright-launched Chrome
+   instead. Do it **after** steps 4–5, in this order:
    1. `node tools/cws_publish.mjs upload --impersonate` — uploads the package
       as the draft (the dashboard shows fields for a new permission only once
       the package that adds it is uploaded).
-   2. Ask through `escalate-to-owner`: which fields changed, where their text
-      is (`store/LISTING.md` on GitHub; every field is a code block with a copy
-      button), which screenshots to replace (`store/screenshots/`), and to
-      press **Save draft**, not Submit. Wait for his "saved".
-   3. `node tools/cws_publish.mjs submit --impersonate`.
+   2. `node tools/cws_dashboard.mjs open` in the background (pair it with a
+      Monitor on its `READY`/`STATE`/`DIED` lines). If it reports
+      `STATE SIGN_IN_PAGE`, the saved session expired: ask the owner to sign
+      in in that window (never type a password) and wait for
+      `STATE SIGNED_IN`.
+   3. `node tools/cws_dashboard.mjs listing` (add `--replace-images` when
+      `store/screenshots/` changed — it removes the current screenshots, which
+      the dashboard warns "cannot be undone", so confirm the old images are in
+      git and get the owner's yes first) and/or
+      `node tools/cws_dashboard.mjs privacy`. Each fills fields from
+      `store/LISTING.md`, presses **Save draft** and checks for "Item saved.";
+      neither ever submits. Dashboard limit: 1,000 characters per permission
+      justification (a unit test enforces it).
+   4. `node tools/cws_publish.mjs submit --impersonate`, then stop the `open`
+      process.
    Then push the tag as usual (step 6): the workflow sees the version is
    already in the store and does nothing.
 4. **Bump**, in one commit:
@@ -101,7 +112,9 @@ It mints the robot's token with the owner's `gcloud` login.
 
 | Message | Meaning | Fix |
 |---|---|---|
-| `HTTP 403 ... does not have permission` | Robot not on the dashboard's Account page, or wrong publisher id | Add it / fix `CWS_PUBLISHER_ID` |
+| `HTTP 403 ... does not have permission` | Robot not under PUBLISHER → Settings → Service account, or wrong publisher id | Add it / fix `CWS_PUBLISHER_ID` |
+| `cws_dashboard: no dashboard window on port 9333` | `open` is not running | Start `node tools/cws_dashboard.mjs open` |
+| `cws_dashboard: not signed in` | The saved session expired | Owner signs in in the dashboard window |
 | `upload failed with state FAILED` | Bad package or version not increased | Check the manifest version against the store's |
 | `publish returned state REJECTED` / warnings error | Policy validation failed | Read the dashboard's message; fix and release a new patch |
 | `tag vX does not match manifest version Y` | Tagged the wrong commit | Bump properly and tag the next version |

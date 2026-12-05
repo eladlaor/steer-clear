@@ -165,9 +165,12 @@ The same version ships to all three stores.
    Identity Federation, Google Cloud project `steer-clear-release`, limited to
    this repository) for a short-lived token of
    `cws-publisher@steer-clear-release.iam.gserviceaccount.com`, which the
-   dashboard's **Account** page authorizes. The API changes only the package:
-   when listing text, screenshots or privacy answers changed, save them as a
-   dashboard draft **before** pushing the tag. Laptop fallback:
+   dashboard authorizes under **PUBLISHER → Settings → Service account**. The
+   API changes only the package: when listing text, screenshots or privacy
+   answers changed, upload first (`cws_publish.mjs upload`), fill them with
+   `tools/cws_dashboard.mjs` (a dedicated Playwright Chrome window, since Chrome
+   blocks extensions on Web Store pages), submit (`cws_publish.mjs submit`),
+   then push the tag, which then finds nothing to do. Laptop fallback:
    `node tools/cws_publish.mjs publish --impersonate`; review status:
    `node tools/cws_publish.mjs status --impersonate`. The other stores are
    still manual:

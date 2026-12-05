@@ -41,5 +41,16 @@ export const CWS_ITEM_ID = 'fooahacimdgjcfoofpijkpmgiaghinbn';
 /** Developer dashboard → Publisher → Settings. */
 export const CWS_PUBLISHER_ID = '810ec431-5ba8-4d5a-b5f2-4c5d0eb21135';
 
-/** The robot account the dashboard's Account page lists for API access. */
+/** The robot account listed under dashboard → PUBLISHER → Settings → Service account. */
 export const CWS_SERVICE_ACCOUNT = 'cws-publisher@steer-clear-release.iam.gserviceaccount.com';
+
+/*
+ * Developer-dashboard automation (tools/cws_dashboard.mjs). The Web Store API
+ * cannot change listing text, screenshots or privacy answers, and Chrome
+ * forbids extensions (claude-in-chrome) from scripting Web Store pages, so a
+ * dedicated Playwright-driven Chrome with its own persistent profile does it.
+ * The owner signs in by hand once; the profile keeps the session.
+ */
+export const CWS_DASHBOARD_URL = 'https://chrome.google.com/webstore/devconsole';
+export const CWS_BROWSER_PROFILE_DIR = '.cache/steer-clear-cws-browser';
+export const CWS_DEVTOOLS_PORT = 9333;

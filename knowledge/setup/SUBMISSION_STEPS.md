@@ -52,8 +52,8 @@ As of 2026-10-16 — **approved and live on the Web Store; not yet announced**:
 | Submitted | **Done, 2026-10-02.** Version 1.0.0, item ID `fooahacimdgjcfoofpijkpmgiaghinbn` |
 | Review | **Passed.** Listing is live at `https://chromewebstore.google.com/detail/steer-clear/fooahacimdgjcfoofpijkpmgiaghinbn` (verified 2026-10-15) |
 | Public launch announcement | **Not yet.** Held pending competitive research; the draft is in `store/LISTING.md` |
-| 2.0.0 package and listing text | **On `main`** (2026-12-04, includes the destination cards). Not uploaded: needs the dashboard listing pass (new listing text, screenshots, privacy answers, policy link), then the `v2.0.0` tag |
-| Release automation | **Built** (2026-12-04): `v*` tags run `.github/workflows/release.yml`, keyless via Google Cloud project `steer-clear-release`. Waiting on: the robot's email added on the dashboard's Account page, and `CWS_PUBLISHER_ID` in `tools/tool_constants.mjs`. Procedure: `.claude/skills/release-extension/SKILL.md` |
+| 2.0.0 | **Submitted 2026-12-05, pending review.** Package uploaded by the release robot through the API; description, 5 screenshots, promo tile and Privacy justifications (incl. `activeTab`) filled by `tools/cws_dashboard.mjs` and saved as a draft; submitted with `tools/cws_publish.mjs submit`. 1.0.0 stays live until approval |
+| Release automation | **Live** (2026-12-05): `v*` tags run `.github/workflows/release.yml`, keyless via Google Cloud project `steer-clear-release`; robot under PUBLISHER → Settings → Service account. Procedure: `.claude/skills/release-extension/SKILL.md` |
 | Edge Add-ons | **Not started.** Partner Center account and the 1.0.0 upload come first (`store/LISTING_EDGE.md`) |
 | Firefox Add-ons | **Not started.** Slug `steer-clear` free on 2026-10-17; ask AMO about the data-collection category first (`store/LISTING_FIREFOX.md`) |
 

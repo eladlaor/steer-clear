@@ -154,24 +154,19 @@ redirects to any external or developer-controlled address.
 
 ```
 storage.sync holds the user's own settings: the domains they added, their
-reasons, the destination they chose, and their pause preferences (keys
-"schema", "settings" and one "site:<id>" item per site; the 1.x "config" item
-is read but never written).
+reasons, the chosen destination and pause preferences ("schema", "settings",
+one "site:<id>" item per site; the 1.x "config" item is read, never written).
 
-storage.local holds the interception history shown on the extension's own
-statistics page ("stats": for each pause, the user-configured domain, a
-timestamp, which choice was made, and a random id for the pause page) and a
-few one-time flags ("lifecycle": welcome page finished, notice shown, rating
-prompt answered). It is kept out of storage.sync deliberately so it never
-leaves the device; history records expire after 90 days and the user can
-erase all of it.
+storage.local holds the history shown on the extension's statistics page
+("stats": per pause, the configured domain, a timestamp, the choice made and
+a random page id) and one-time flags ("lifecycle"). It stays out of sync so it
+never leaves the device; records expire after 90 days and can be erased.
 
-storage.session holds state that must end with the browser: running "continue
-anyway" passes ("bypasses"), which tabs show the minutes left ("badgedTabs",
-tab numbers only), a running snooze ("snooze"), while a schedule is set the
-device's UTC offset so a timezone change re-times it ("scheduleTzOffset"),
-and, only when saved settings cannot be read, the rules a pass removed so they
-can be restored ("liftedRules"). No data is transmitted anywhere.
+storage.session holds state that ends with the browser: running "continue
+anyway" passes ("bypasses"), tabs showing minutes left ("badgedTabs", tab
+numbers only), a snooze ("snooze"), the UTC offset while a schedule is set
+("scheduleTzOffset"), and, only if settings cannot be read, rules a pass
+lifted ("liftedRules"). No data is transmitted anywhere.
 ```
 
 ### `alarms`
