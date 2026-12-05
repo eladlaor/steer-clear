@@ -35,6 +35,12 @@ pick it up with `escalate.py check`.
   - Question: Steer Clear: please add the release robot in the Chrome Web Store dashboard and reply 'added'. Open the dashboard, find the Account section (left menu, or Settings > Account), and in its service account / API access field paste: cws-publisher@steer-clear-release.iam.gserviceaccount.com then save. Why I can't: Chrome blocks every extension, including the one I use to drive your browser, from touching Web Store pages, so I can't click there at all. This is one-time; after it every release is a tag I push myself. Also still open: how to host the privacy policy (I recommend a small public repo with just the policy, free). No cost.
   - Plan per answer: After 'added': run status as the robot, commit publisher id, then the 2.0.0 listing pass.
 <!-- /q steer-clear.36dd23d8 -->
+<!-- q steer-clear.cd97ea41 kind=question cursor=3 -->
+- **`steer-clear.cd97ea41`**, asked 2026-12-05 08:26 IST
+  - Was doing: Owner could not find the dashboard Account page
+  - Question: Steer Clear: I opened the dashboard's Account page for you in the Chrome tab already (its address ends in /account). On that page look for a section about the API or a service account (Google's docs only call it the Account section, with no button names, and Chrome blocks me from seeing the page). Paste cws-publisher@steer-clear-release.iam.gserviceaccount.com there, save, and reply 'added'. If that page has no such section, reply with the section headings you do see on it and I'll find the spot. No cost.
+  - Plan per answer: After 'added': status call as robot, upload 2.0.0 via API, owner saves listing draft, robot submits.
+<!-- /q steer-clear.cd97ea41 -->
 <!-- /escalate-to-owner:open -->
 
 ### Answered
