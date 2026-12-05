@@ -29,6 +29,12 @@ pick it up with `escalate.py check`.
   - Question: Steer Clear: please sign in to the Chrome Web Store dashboard in Chrome (the tab I left open says 'Verify that it's you') and reply 'signed in'. Why I can't: Google asks for your password, and I'm not allowed to type passwords. It's needed once, to add the release robot's email to the dashboard and to upload 2.0.0's new listing text and screenshots, which Google's API can't change. Everything else I'm doing myself. No cost.
   - Plan per answer: After sign-in: add robot email in dashboard Account, read publisher id, do the 2.0.0 listing pass, submit.
 <!-- /q steer-clear.37961a8a -->
+<!-- q steer-clear.36dd23d8 kind=question cursor=3 -->
+- **`steer-clear.36dd23d8`**, asked 2026-12-05 07:21 IST
+  - Was doing: Release automation: robot not yet authorized on the Web Store dashboard
+  - Question: Steer Clear: please add the release robot in the Chrome Web Store dashboard and reply 'added'. Open the dashboard, find the Account section (left menu, or Settings > Account), and in its service account / API access field paste: cws-publisher@steer-clear-release.iam.gserviceaccount.com then save. Why I can't: Chrome blocks every extension, including the one I use to drive your browser, from touching Web Store pages, so I can't click there at all. This is one-time; after it every release is a tag I push myself. Also still open: how to host the privacy policy (I recommend a small public repo with just the policy, free). No cost.
+  - Plan per answer: After 'added': run status as the robot, commit publisher id, then the 2.0.0 listing pass.
+<!-- /q steer-clear.36dd23d8 -->
 <!-- /escalate-to-owner:open -->
 
 ### Answered
