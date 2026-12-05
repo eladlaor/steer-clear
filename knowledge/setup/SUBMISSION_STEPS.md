@@ -47,7 +47,7 @@ As of 2026-10-16 — **approved and live on the Web Store; not yet announced**:
 |---|---|
 | Developer registration ($5) | **Done.** Dashboard is live; the account has a 2-item extension limit, Steer Clear uses one |
 | Publisher account settings | **Done.** Publisher name `eladlaor`; contact email set and verified |
-| Privacy policy hosted | **Broken since the repo went private** (found 2026-12-04): `https://eladlaor.github.io/steer-clear/store/PRIVACY_POLICY` returns 404 because free GitHub Pages does not serve private repos. Proposed fix: a small public repo holding only the policy; awaiting the owner's choice |
+| Privacy policy hosted | **Done again, 2026-12-05.** The repo had gone private, which took Pages down (404, found 2026-12-04); the owner chose to make it public again and Pages was re-created from `main`. Served at `https://eladlaor.github.io/steer-clear/store/PRIVACY_POLICY`. Keep the repo public: free GitHub Pages does not serve private repos |
 | Package, screenshots, listing text | **Done** |
 | Submitted | **Done, 2026-10-02.** Version 1.0.0, item ID `fooahacimdgjcfoofpijkpmgiaghinbn` |
 | Review | **Passed.** Listing is live at `https://chromewebstore.google.com/detail/steer-clear/fooahacimdgjcfoofpijkpmgiaghinbn` (verified 2026-10-15) |

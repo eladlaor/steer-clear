@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CWS_SCOPE, releaseToStore } from '../../tools/cws_api.mjs';
+import { CWS_SCOPE, releaseToStore, submitForReview, uploadPackage } from '../../tools/cws_api.mjs';
 
 const ITEM = { publisherId: 'pub-1', itemId: 'abcdefghijklmnopabcdefghijklmnop' };
 const NAME = `publishers/${ITEM.publisherId}/items/${ITEM.itemId}`;
