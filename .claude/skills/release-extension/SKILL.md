@@ -41,13 +41,14 @@ page, finish that first (dashboard → Publisher → Settings shows the id).
 3. **Dashboard pass, only if needed.** Needed when `git diff <tag>..HEAD`
    touches `store/LISTING.md`, `store/screenshots/`, `store/PRIVACY_POLICY.md`,
    or the manifest's `permissions`/`host_permissions`/`optional_host_permissions`.
-   Drive the dashboard in Chrome with claude-in-chrome
-   (`https://chrome.google.com/webstore/devconsole` → the item): paste the
-   changed **Store listing** fields from `store/LISTING.md`, upload changed
-   screenshots, update **Privacy** answers, and **Save draft** — do not press
-   Submit; the tag's publish call submits the saved draft with the package.
-   If Google asks "Verify that it's you", that needs the owner's password:
-   ask through `escalate-to-owner` and wait. Never type a password.
+   **Only the owner can do this step.** Chrome forbids every extension,
+   claude-in-chrome included, from scripting Web Store pages ("The extensions
+   gallery cannot be scripted"), and signing in needs the owner's password.
+   Ask through `escalate-to-owner`, listing exactly which fields changed and
+   their new text (from `store/LISTING.md`) and which screenshots to replace,
+   and ask him to **Save draft**, not Submit: the tag's publish call submits
+   the saved draft together with the package. Wait for his "saved" before
+   step 6.
 4. **Bump**, in one commit:
    - `version` in `src/manifest.json`
    - `RELEASE_VERSION` in `tests/unit/manifest.test.js`

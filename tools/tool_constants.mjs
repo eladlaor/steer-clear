@@ -39,7 +39,7 @@ export const MIN_TOUCH_TARGET_PX = 44;
 export const CWS_ITEM_ID = 'fooahacimdgjcfoofpijkpmgiaghinbn';
 
 /** Developer dashboard → Publisher → Settings. */
-export const CWS_PUBLISHER_ID = '';
+export const CWS_PUBLISHER_ID = '810ec431-5ba8-4d5a-b5f2-4c5d0eb21135';
 
 /** The robot account the dashboard's Account page lists for API access. */
 export const CWS_SERVICE_ACCOUNT = 'cws-publisher@steer-clear-release.iam.gserviceaccount.com';
