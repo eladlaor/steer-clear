@@ -209,7 +209,7 @@ test('declares that no data is collected', () => {
 // Toolbar popup and onboarding (2.0) ------------------------------------------------
 
 /** The release this tree builds. Bump with the CHANGELOG's newest version heading. */
-const RELEASE_VERSION = '2.0.0';
+const RELEASE_VERSION = '2.0.1';
 
 test('declares exactly the permissions the privacy docs describe', () => {
   // 1.1.0 declared declarativeNetRequest, storage and alarms; 2.0.0 adds

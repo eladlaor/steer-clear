@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-07
+
 ### Changed
 
 - The "AI discussion" destination now opens popular Hacker News AI threads
@@ -246,6 +248,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   permissions, which the manifest did not declare. Chrome installed the rules
   and silently ignored them. Declared `http://*/*` and `https://*/*`.
 
-[Unreleased]: https://github.com/eladlaor/steer-clear/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/eladlaor/steer-clear/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/eladlaor/steer-clear/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/eladlaor/steer-clear/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/eladlaor/steer-clear/releases/tag/v1.0.0
