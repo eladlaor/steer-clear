@@ -53,6 +53,7 @@ As of 2026-10-16 — **approved and live on the Web Store; not yet announced**:
 | Review | **Passed.** Listing is live at `https://chromewebstore.google.com/detail/steer-clear/fooahacimdgjcfoofpijkpmgiaghinbn` (verified 2026-10-15) |
 | Public launch announcement | **Not yet.** Held pending competitive research; the draft is in `store/LISTING.md` |
 | 2.0.0 | **Published, 100% rollout (approved by Google; confirmed live 2026-12-07 via `cws_publish.mjs status`).** Submitted 2026-12-05. Package uploaded by the release robot through the API; description, 5 screenshots, promo tile and Privacy justifications (incl. `activeTab`) filled by `tools/cws_dashboard.mjs` and saved as a draft; submitted with `tools/cws_publish.mjs submit`. Replaced 1.0.0 on approval |
+| 2.0.1 | **Submitted 2026-12-07, pending review.** Hacker News "AI discussion" searches the past week instead of the past year. Released by pushing tag `v2.0.1` (release run 47875882424); no listing changes. 2.0.0 stays live until approval |
 | Release automation | **Live** (2026-12-05): `v*` tags run `.github/workflows/release.yml`, keyless via Google Cloud project `steer-clear-release`; robot under PUBLISHER → Settings → Service account. Procedure: `.claude/skills/release-extension/SKILL.md` |
 | Edge Add-ons | **Not started.** Partner Center account and the 1.0.0 upload come first (`store/LISTING_EDGE.md`) |
 | Firefox Add-ons | **Not started.** Slug `steer-clear` free on 2026-10-17; ask AMO about the data-collection category first (`store/LISTING_FIREFOX.md`) |
