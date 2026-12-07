@@ -71,7 +71,7 @@ site. Each card is a different kind of something new:
 |---|---|
 | Random article (the default) | Any Wikipedia article |
 | AI article | A random Wikipedia article about artificial intelligence |
-| AI discussion | A random page of the past year's most-discussed AI threads on Hacker News |
+| AI discussion | A random page of the past week's most-discussed AI threads on Hacker News |
 | AI news (Hebrew) | A random letsai.co.il news story from the last 14 days |
 | A quote | A random Wikiquote page |
 | Somewhere to travel | A random Wikivoyage travel guide |

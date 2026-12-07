@@ -97,6 +97,27 @@ test('the discussion preset opens a random results page within range', () => {
   assert.equal(opened.searchParams.get('query'), 'AI', 'the search itself is kept');
 });
 
+const PAST_YEAR_DISCUSSION = 'https://hn.algolia.com/?query=AI&type=story&sort=byPopularity&dateRange=pastYear&prefix=false';
+
+test('the discussion preset searches the past week', () => {
+  const { url } = byId(DestinationPreset.AI_DISCUSSION);
+  assert.equal(new URL(url).searchParams.get('dateRange'), 'pastWeek');
+});
+
+test('a discussion target saved by 2.0.0 is still the preset and opens the past week', () => {
+  assert.equal(presetForTarget(PAST_YEAR_DISCUSSION)?.id, DestinationPreset.AI_DISCUSSION);
+  const opened = new URL(localDestinationUrl(PAST_YEAR_DISCUSSION, () => 0.5));
+  assert.equal(opened.searchParams.get('dateRange'), 'pastWeek');
+  assert.equal(opened.searchParams.get(HN_SEARCH_PAGE_PARAM), String(Math.floor(0.5 * HN_SEARCH_PAGE_COUNT)));
+});
+
+test('former preset addresses are unique and never a current one', () => {
+  const current = new Set(DESTINATION_PRESETS.map((preset) => preset.url));
+  const former = DESTINATION_PRESETS.flatMap((preset) => preset.formerUrls ?? []);
+  assert.equal(new Set(former).size, former.length);
+  for (const url of former) assert.ok(!current.has(url), url);
+});
+
 test('direct presets and custom addresses open unchanged', () => {
   assert.equal(localDestinationUrl(DEFAULT_TARGET, () => 0.5), DEFAULT_TARGET);
   assert.equal(localDestinationUrl('https://example.com/x', () => 0.5), 'https://example.com/x');

@@ -19,13 +19,16 @@ import {
 import { hostnameOf } from '../background/rules.js';
 
 /**
- * The preset a target is, or null for a custom address.
+ * The preset a target is, or null for a custom address. A preset's former
+ * address (`formerUrls`, saved by an older version) still counts as it.
  *
  * @param {string} target The stored `target` setting.
  * @returns {object|null}
  */
 export function presetForTarget(target) {
-  return DESTINATION_PRESETS.find((preset) => preset.url === target) ?? null;
+  return (
+    DESTINATION_PRESETS.find((preset) => preset.url === target || preset.formerUrls?.includes(target)) ?? null
+  );
 }
 
 /**
@@ -57,7 +60,7 @@ function randomIndex(count, random) {
 
 /**
  * The address to open without any request: a RANDOM_PAGE preset gets a
- * random results page; everything else opens as stored.
+ * random results page of its current address; everything else opens as stored.
  *
  * @param {string} target
  * @param {() => number} random
@@ -66,7 +69,7 @@ function randomIndex(count, random) {
 export function localDestinationUrl(target, random) {
   const preset = presetForTarget(target);
   if (preset?.pick !== DestinationPick.RANDOM_PAGE) return target;
-  const url = new URL(target);
+  const url = new URL(preset.url);
   url.searchParams.set(HN_SEARCH_PAGE_PARAM, String(randomIndex(HN_SEARCH_PAGE_COUNT, random)));
   return url.toString();
 }

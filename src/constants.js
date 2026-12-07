@@ -305,7 +305,10 @@ export const DestinationPick = Object.freeze({
   FRESH_FEED: 'fresh-feed',
 });
 
-/** Results pages Hacker News search serves for a query (it caps at 1000 hits). */
+/**
+ * Results pages Hacker News search serves for a query (it caps at 1000 hits).
+ * The past week alone has had about 1,500 AI stories (checked 2026-12-07).
+ */
 export const HN_SEARCH_PAGE_COUNT = 33;
 export const HN_SEARCH_PAGE_PARAM = 'page';
 
@@ -330,8 +333,10 @@ export const DESTINATION_PRESETS = Object.freeze([
   {
     id: DestinationPreset.AI_DISCUSSION,
     label: 'AI discussion',
-    description: 'A random page of the past year’s most-discussed AI threads on Hacker News.',
-    url: 'https://hn.algolia.com/?query=AI&type=story&sort=byPopularity&dateRange=pastYear&prefix=false',
+    description: 'A random page of the past week’s most-discussed AI threads on Hacker News.',
+    url: 'https://hn.algolia.com/?query=AI&type=story&sort=byPopularity&dateRange=pastWeek&prefix=false',
+    // 2.0.0 searched the past year; targets saved then still mean this preset.
+    formerUrls: ['https://hn.algolia.com/?query=AI&type=story&sort=byPopularity&dateRange=pastYear&prefix=false'],
     pick: DestinationPick.RANDOM_PAGE,
   },
   {

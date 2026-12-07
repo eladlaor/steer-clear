@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The "AI discussion" destination now opens popular Hacker News AI threads
+  from the past week instead of the past year, including for sites that
+  already use it.
+
 ## [2.0.0] - 2026-10-17
 
 ### Added
