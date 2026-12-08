@@ -11,6 +11,7 @@
 - [Step 4 — Distribution tab](#step-4--distribution-tab)
 - [Step 5 — Submit](#step-5--submit)
 - [After submitting](#after-submitting)
+- [How long does Google take to approve a release?](#how-long-does-google-take-to-approve-a-release)
 - [If it is rejected](#if-it-is-rejected)
 - [Updating the Chrome item to 2.0.0](#updating-the-chrome-item-to-200)
 - [Edge Add-ons](#edge-add-ons)
@@ -53,7 +54,7 @@ As of 2026-10-16 — **approved and live on the Web Store; not yet announced**:
 | Review | **Passed.** Listing is live at `https://chromewebstore.google.com/detail/steer-clear/fooahacimdgjcfoofpijkpmgiaghinbn` (verified 2026-10-15) |
 | Public launch announcement | **Not yet.** Held pending competitive research; the draft is in `store/LISTING.md` |
 | 2.0.0 | **Published, 100% rollout (approved by Google; confirmed live 2026-12-07 via `cws_publish.mjs status`).** Submitted 2026-12-05. Package uploaded by the release robot through the API; description, 5 screenshots, promo tile and Privacy justifications (incl. `activeTab`) filled by `tools/cws_dashboard.mjs` and saved as a draft; submitted with `tools/cws_publish.mjs submit`. Replaced 1.0.0 on approval |
-| 2.0.1 | **Submitted 2026-12-07, pending review.** Hacker News "AI discussion" searches the past week instead of the past year. Released by pushing tag `v2.0.1` (release run 47875882424); no listing changes. 2.0.0 stays live until approval |
+| 2.0.1 | **Published, 100% rollout (approved by Google; confirmed live 10:17 IST 2026-12-08).** Submitted 19:12 IST 2026-12-07. Hacker News "AI discussion" searches the past week instead of the past year. Released by pushing tag `v2.0.1` (release run 47875882424); no listing changes. Replaced 2.0.0 on approval |
 | Release automation | **Live** (2026-12-05): `v*` tags run `.github/workflows/release.yml`, keyless via Google Cloud project `steer-clear-release`; robot under PUBLISHER → Settings → Service account. Procedure: `.claude/skills/release-extension/SKILL.md` |
 | Edge Add-ons | **Not started.** Partner Center account and the 1.0.0 upload come first (`store/LISTING_EDGE.md`) |
 | Firefox Add-ons | **Not started.** Slug `steer-clear` free on 2026-10-17; ask AMO about the data-collection category first (`store/LISTING_FIREFOX.md`) |
@@ -217,6 +218,31 @@ above cover all of it.
   in `store/LISTING.md` is ready, but pointing people at a pending listing
   wastes the launch.
 - **You will get an email** on approval or rejection.
+
+---
+
+## How long does Google take to approve a release?
+
+**About a day for an ordinary update; plan on up to two when the release
+changes permissions or the listing.** Measured on this item (times IST):
+
+| Version | What changed | Submitted | First seen live | Wait (upper bound) |
+|---|---|---|---|---|
+| 2.0.0 | New `activeTab` permission, new description, screenshots and Privacy answers | ~09:15, 2026-12-05 | 09:39, 2026-12-07 | ≤ ~2 days |
+| 2.0.1 | Code only (Hacker News window), no listing or permission change | 19:12, 2026-12-07 | 10:17, 2026-12-08 | ≤ ~15 hours |
+
+- **Why "upper bound"?** The API reports the state, not when it changed, and
+  each version was checked about once a day. Approval came some time before
+  "first seen live", not at it.
+- **Did the listing and permission changes slow 2.0.0 down?** Probably, but two
+  data points cannot prove it: a new permission and new listing text are what
+  reviewers read closely, and the code-only 2.0.1 cleared in under a day.
+- **Is the first submission the same?** No. 1.0.0, a new item from a new
+  developer account, is the slow case described in
+  [After submitting](#after-submitting).
+- **What does it mean for planning?** Ship code-only fixes any time and expect
+  users to have them the next day. For a release that adds a permission or
+  edits the listing, allow two days before announcing it.
 
 ---
 

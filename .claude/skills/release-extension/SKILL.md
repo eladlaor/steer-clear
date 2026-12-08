@@ -10,7 +10,9 @@ and lints the tagged commit, gets a short-lived token for the release robot
 account through GitHub's keyless sign-in, uploads
 `dist/steer-clear-chrome-<version>.zip` and submits it for review
 (`tools/cws_publish.mjs`). Chrome updates every user on its own once Google
-approves it (usually 1–3 days).
+approves it: measured under a day for a code-only update, up to ~2 days
+when permissions or the listing change (see "How long does Google take to
+approve a release?" in `knowledge/setup/SUBMISSION_STEPS.md`).
 
 The API changes **only the package**. Listing text, screenshots, the privacy
 policy link and the Privacy-practices answers change only in the developer
